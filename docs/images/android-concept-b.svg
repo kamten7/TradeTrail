@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="820" viewBox="0 0 1320 820">
+  <defs>
+    <style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#16323c}.small{font-size:13px}.body{font-size:15px}.muted{fill:#667d83}.white{fill:#fff}.teal{fill:#086d69}.title{font-size:25px;font-weight:700}.phone{fill:#f8fbfa;stroke:#adc2bf;stroke-width:2}.line{stroke:#d8e5e2;stroke-width:1}</style>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#174451" flood-opacity=".16"/></filter>
+    <g id="nav"><line x1="18" y1="549" x2="332" y2="549" class="line"/><text x="51" y="578" class="small teal">选物</text><text x="125" y="578" class="small muted">购物车</text><text x="213" y="578" class="small muted">订单</text><text x="293" y="578" class="small muted">我的</text><circle cx="60" cy="591" r="3" fill="#086d69"/></g>
+    <g id="nav-order"><line x1="18" y1="549" x2="332" y2="549" class="line"/><text x="51" y="578" class="small muted">选物</text><text x="125" y="578" class="small muted">购物车</text><text x="213" y="578" class="small teal">订单</text><text x="293" y="578" class="small muted">我的</text><circle cx="224" cy="591" r="3" fill="#086d69"/></g>
+  </defs>
+  <rect width="1320" height="820" fill="#e7f0ee"/>
+  <text x="52" y="53" font-size="27" font-weight="700">B · 清晰轨迹</text>
+  <text x="52" y="79" class="muted body">深海墨 × 松石绿 · 用信息秩序建立“可追踪”的信任</text>
+  <text x="1080" y="58" class="small muted">商迹 / Android 视觉提案</text>
+
+  <g transform="translate(46 122)" filter="url(#shadow)">
+    <rect class="phone" width="350" height="626" rx="34"/><rect x="18" y="17" width="314" height="590" rx="22" fill="#f8fbfa"/>
+    <text x="34" y="48" class="small muted">9:41</text><text x="284" y="48" class="small muted">●●●  86%</text>
+    <rect x="18" y="64" width="314" height="100" fill="#16323c"/><text x="34" y="93" class="small white">TRADETRAIL  /  SHOP 01</text><text x="34" y="131" class="title white">先挑选，再放心等待。</text>
+    <rect x="34" y="180" width="282" height="42" rx="7" fill="#e8f1ef"/><text x="49" y="207" class="small muted">⌕  搜索商品名</text>
+    <text x="34" y="260" class="small teal">01  /  现货可选</text><text x="259" y="260" class="small muted">查看全部 →</text>
+    <rect x="34" y="274" width="282" height="103" rx="9" fill="#fff" stroke="#d8e5e2"/>
+    <rect x="46" y="286" width="77" height="79" rx="4" fill="#d6e8e2"/><circle cx="84" cy="325" r="22" fill="#9abeb1"/><path d="M67 318h32l-3 29H70z" fill="#f8fbfa" stroke="#086d69" stroke-width="2"/>
+    <text x="135" y="306" class="body" font-weight="700">陶瓷随行杯</text><text x="135" y="330" class="small muted">库存充足 · 可加购</text><text x="135" y="355" class="body teal" font-weight="700">¥ 69.00</text><text x="269" y="356" class="teal body">＋</text>
+    <rect x="34" y="390" width="282" height="103" rx="9" fill="#fff" stroke="#d8e5e2"/>
+    <rect x="46" y="402" width="77" height="79" rx="4" fill="#d6e8e2"/><path d="M65 420h39v45H65z" fill="#f8fbfa" stroke="#086d69" stroke-width="2"/>
+    <text x="135" y="422" class="body" font-weight="700">帆布收纳包</text><text x="135" y="446" class="small muted">库存充足 · 可加购</text><text x="135" y="471" class="body teal" font-weight="700">¥ 89.00</text><text x="269" y="472" class="teal body">＋</text>
+    <use href="#nav"/>
+  </g>
+
+  <g transform="translate(485 122)" filter="url(#shadow)">
+    <rect class="phone" width="350" height="626" rx="34"/><rect x="18" y="17" width="314" height="590" rx="22" fill="#f8fbfa"/>
+    <text x="34" y="48" class="small muted">9:41</text><text x="284" y="48" class="small muted">●●●  86%</text>
+    <text x="34" y="87" class="small muted">‹ 返回购物车</text><text x="34" y="124" class="title">确认订单</text><text x="34" y="145" class="small muted">请核对商品与收货信息</text>
+    <text x="34" y="188" class="small teal">01  商品</text><line x1="34" y1="201" x2="316" y2="201" class="line"/>
+    <text x="34" y="229" class="body">陶瓷随行杯  ×  1</text><text x="258" y="229" class="body">¥69.00</text>
+    <text x="34" y="276" class="small teal">02  收货信息</text><line x1="34" y1="289" x2="316" y2="289" class="line"/>
+    <text x="34" y="317" class="body">林同学  138 **** 2026</text><text x="34" y="341" class="small muted">香港九龙 · 测试地址 18 号</text><text x="274" y="341" class="small teal">修改</text>
+    <text x="34" y="389" class="small teal">03  应付</text><line x1="34" y1="402" x2="316" y2="402" class="line"/>
+    <text x="34" y="435" class="small muted">商品金额</text><text x="266" y="435" class="body">¥69.00</text>
+    <text x="34" y="483" class="body" font-weight="700">合计</text><text x="227" y="483" class="title teal">¥69.00</text>
+    <rect x="34" y="514" width="282" height="48" rx="7" fill="#086d69"/><text x="135" y="544" class="body white" font-weight="700">提交订单  →</text>
+    <text x="55" y="586" class="small muted">提交时再次核价，不以页面缓存为准</text>
+  </g>
+
+  <g transform="translate(924 122)" filter="url(#shadow)">
+    <rect class="phone" width="350" height="626" rx="34"/><rect x="18" y="17" width="314" height="590" rx="22" fill="#f8fbfa"/>
+    <text x="34" y="48" class="small muted">9:41</text><text x="284" y="48" class="small muted">●●●  86%</text>
+    <text x="34" y="92" class="small muted">‹  我的订单</text><text x="34" y="128" class="title">包裹旅程</text>
+    <text x="34" y="152" class="small muted">运单 MOCK-2037 · 订单 #2037</text>
+    <rect x="34" y="172" width="282" height="76" rx="8" fill="#16323c"/><text x="50" y="200" class="small white">当前进度 / IN TRANSIT</text><text x="50" y="230" class="body white" font-weight="700">运输中 · 九龙转运站</text>
+    <text x="34" y="286" class="small teal">节点记录</text><text x="257" y="286" class="small muted">更新于 10:24</text>
+    <line x1="51" y1="314" x2="51" y2="469" stroke="#b7d6cf" stroke-width="2"/>
+    <circle cx="51" cy="320" r="7" fill="#086d69"/><text x="72" y="322" class="body" font-weight="700">到达九龙转运站</text><text x="72" y="343" class="small muted">今天 10:24</text>
+    <circle cx="51" cy="389" r="5" fill="#9fbcb5"/><text x="72" y="391" class="body">包裹运输中</text><text x="72" y="412" class="small muted">昨天 18:35</text>
+    <circle cx="51" cy="457" r="5" fill="#9fbcb5"/><text x="72" y="459" class="body">已揽收</text><text x="72" y="480" class="small muted">昨天 09:12</text>
+    <rect x="34" y="505" width="282" height="36" rx="6" fill="#e8f1ef"/><text x="55" y="529" class="small teal">轨迹按发生时间显示 · 更新记录不倒退</text>
+    <use href="#nav-order"/>
+  </g>
+  <text x="48" y="790" class="small muted">视觉重点是状态与时间线；示例节点和商品仅用于版式评审，不代表实时业务数据。</text>
+</svg>

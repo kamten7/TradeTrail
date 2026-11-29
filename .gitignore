@@ -1,6 +1,7 @@
 **/target/
 **/node_modules/
 **/dist/
+frontend/customer/dist-android/
 **/data/*
 !**/data/.gitkeep
 *.log

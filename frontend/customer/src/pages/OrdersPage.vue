@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // 订单页将支付、物流和售后进度分别展示。
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { showConfirmDialog, showFailToast, showSuccessToast, showToast } from 'vant'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { showFailToast, showSuccessToast, showToast } from 'vant'
+import { isForeground } from '../platform/lifecycle'
+import { ANDROID_BACK, confirmAction } from '../platform/navigation'
 import {
   api,
   money,
@@ -27,8 +29,10 @@ const selected = ref<Order>()
 const input = ref('')
 const timeline = ref<Tracking[]>([])
 const trackingLoading = ref(false)
+const trackingError = ref('')
 let timer: ReturnType<typeof setInterval> | undefined
 let disposed = false
+let refreshing = false
 const visible = computed(() =>
   orders.value.filter((o) => active.value === 'all' || o.status === active.value),
 )
@@ -39,6 +43,8 @@ const color = (status: string) =>
       ? 'warning'
       : 'primary'
 async function load(quiet = false) {
+  if (refreshing || disposed) return
+  refreshing = true
   if (!quiet) {
     loading.value = true
     error.value = ''
@@ -61,6 +67,7 @@ async function load(quiet = false) {
   } catch (e) {
     if (!disposed) error.value = (e as Error).message
   } finally {
+    refreshing = false
     if (!disposed) loading.value = false
   }
 }
@@ -78,7 +85,7 @@ async function action(task: () => Promise<void>) {
 }
 async function pay(o: Order) {
   try {
-    await showConfirmDialog({
+    await confirmAction({
       title: '模拟支付',
       message: '确认支付 ' + money(o.totalCents) + '？这是演示付款，不会扣取真实资金。',
       confirmButtonText: '确认付款',
@@ -94,7 +101,7 @@ async function pay(o: Order) {
 }
 async function cancel(o: Order) {
   try {
-    await showConfirmDialog({ title: '取消订单', message: '确认取消这笔尚未支付的订单？' })
+    await confirmAction({ title: '取消订单', message: '确认取消这笔尚未支付的订单？' })
   } catch {
     return
   }
@@ -105,7 +112,7 @@ async function cancel(o: Order) {
 }
 async function confirm(o: Order) {
   try {
-    await showConfirmDialog({
+    await confirmAction({
       title: '确认收货',
       message: '请确认已收到包裹。确认后仍可在售后期限内申请售后。',
     })
@@ -145,21 +152,28 @@ async function track(o: Order) {
   popupMode.value = 'tracking'
   popup.value = true
   timeline.value = []
+  await refreshTracking()
+}
+async function refreshTracking() {
+  const order = selected.value
+  if (!order || trackingLoading.value) return
+  trackingError.value = ''
   trackingLoading.value = true
   try {
-    timeline.value = (await api<Tracking[]>('/orders/' + o.id + '/tracking')).slice().reverse()
+    timeline.value = (await api<Tracking[]>('/orders/' + order.id + '/tracking')).slice().reverse()
   } catch (e) {
-    showFailToast((e as Error).message)
+    trackingError.value = (e as Error).message
   } finally {
     trackingLoading.value = false
   }
 }
 async function move(delta: number) {
+  if (refreshing) return
   page.value += delta
   await load()
 }
-onMounted(() => {
-  void load()
+function startPolling() {
+  if (timer || !isForeground.value) return
   timer = setInterval(() => {
     if (
       !busy.value &&
@@ -170,10 +184,45 @@ onMounted(() => {
     )
       void load(true)
   }, 5000)
+}
+function stopPolling() {
+  if (timer) clearInterval(timer)
+  timer = undefined
+}
+async function canClosePopup() {
+  if (busy.value) return false
+  if (popupMode.value === 'tracking' || !input.value.trim()) return true
+  try {
+    await confirmAction({ title: '放弃修改', message: '当前填写的内容还未提交，确定关闭？' })
+    return true
+  } catch {
+    return false
+  }
+}
+function closeOnBack(event: Event) {
+  if (event.defaultPrevented || !popup.value) return
+  event.preventDefault()
+  void canClosePopup().then((allowed) => {
+    if (allowed) popup.value = false
+  })
+}
+watch(isForeground, (active) => {
+  if (!active) {
+    stopPolling()
+    return
+  }
+  if (!busy.value) void load(true)
+  startPolling()
+})
+onMounted(() => {
+  window.addEventListener(ANDROID_BACK, closeOnBack)
+  void load()
+  startPolling()
 })
 onUnmounted(() => {
   disposed = true
-  if (timer) clearInterval(timer)
+  stopPolling()
+  window.removeEventListener(ANDROID_BACK, closeOnBack)
 })
 </script>
 <template>
@@ -181,7 +230,6 @@ onUnmounted(() => {
     <div class="section-title">
       <div>
         <h1>我的订单</h1>
-        <p>从下单到送达，每一步都看得见。</p>
       </div>
       <van-button size="small" plain :loading="loading" @click="load()">刷新</van-button>
     </div>
@@ -293,6 +341,9 @@ onUnmounted(() => {
       position="bottom"
       round
       closeable
+      :close-on-click-overlay="!busy"
+      :before-close="canClosePopup"
+      :duration="0.28"
       :style="{ maxHeight: '80vh' }"
     >
       <section class="popup-content">
@@ -305,14 +356,24 @@ onUnmounted(() => {
                 : '物流轨迹'
           }}
         </h2>
-        <p class="muted">
+        <p :class="popupMode === 'tracking' ? 'tracking-summary' : 'muted'">
           订单 #{{ selected?.id }}
           <span v-if="popupMode === 'tracking'">· {{ selected?.trackingNo }}</span>
         </p>
         <template v-if="popupMode === 'tracking'">
+          <div class="row tracking-heading">
+            <h3>沿途记录</h3>
+            <van-button size="small" plain :loading="trackingLoading" @click="refreshTracking">
+              刷新
+            </van-button>
+          </div>
+          <p v-if="trackingError" class="error-panel" role="alert">{{ trackingError }}</p>
           <van-loading v-if="trackingLoading" />
-          <van-empty v-else-if="!timeline.length" description="包裹已发出，等待物流更新" />
-          <ol v-else class="timeline">
+          <van-empty
+            v-else-if="!trackingError && !timeline.length"
+            description="包裹已发出，等待物流更新"
+          />
+          <ol v-if="timeline.length" class="timeline">
             <li v-for="t in timeline" :key="t.eventId">
               <strong>{{ label(t.status) }}</strong>
               <p>{{ t.location }}</p>

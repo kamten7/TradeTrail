@@ -1,20 +1,22 @@
 /* 用户端设计变量集中定义，供页面样式复用。 */
 :root {
-  --tt-primary: #ff6b35;
-  --tt-primary-active: #e05520;
-  --tt-text: #2d3436;
-  --tt-text-secondary: #636e72;
-  --tt-border: #e9ecef;
-  --tt-bg: #f7f8fa;
-  --tt-card: #ffffff;
-  --tt-success: #00b578;
-  --tt-warning: #ff8f1f;
-  --tt-danger: #f53f3f;
+  --tt-primary: #1b3426;
+  --tt-primary-active: #244832;
+  --tt-accent: #dded85;
+  --tt-text: #1d2921;
+  --tt-text-secondary: #536257;
+  --tt-border: #dbe1d4;
+  --tt-bg: #fcfbf5;
+  --tt-card: #fffefa;
+  --tt-muted-surface: #eef1e6;
+  --tt-success: #286341;
+  --tt-warning: #82551a;
+  --tt-danger: #a32f30;
 
-  --tt-radius-card: 8px;
-  --tt-radius-button: 6px;
+  --tt-radius-card: 4px;
+  --tt-radius-button: 4px;
   --tt-radius-tag: 4px;
-  --tt-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --tt-shadow-card: none;
 
   --tt-space-1: 4px;
   --tt-space-2: 8px;

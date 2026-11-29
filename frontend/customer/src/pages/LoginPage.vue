@@ -31,7 +31,7 @@ async function submit() {
   <section class="customer-login">
     <div class="login-symbol"><van-icon name="shop-o" size="32" /></div>
     <h1>欢迎来到商迹</h1>
-    <p>登录后选购好物，随时查看订单旅程。</p>
+    <p>使用商城账号查看购物车、订单和售后进度。</p>
     <div v-if="error" role="alert" class="error-panel">
       <p>{{ error }}</p>
     </div>
