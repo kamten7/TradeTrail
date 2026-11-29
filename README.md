@@ -1,30 +1,57 @@
-# TradeTrail（商迹）
+<h1 align="center">TradeTrail · 商迹</h1>
+<p align="center">单店交易系统，覆盖下单、模拟支付、物流履约与售后退款。</p>
+<p align="center">
+  <code>Java 21</code> · <code>Spring Boot 3.5</code> · <code>MySQL 8.4</code> · <code>Vue 3</code> · <code>Capacitor 8</code>
+</p>
+<p align="center">
+  <a href="#界面展示">界面展示</a> · <a href="#系统架构">系统架构</a> · <a href="#业务流程">业务流程</a> · <a href="#本地运行">本地运行</a> · <a href="#验证与文档">验证与文档</a>
+</p>
+<p align="center">
+  <a href="#数据库关系">数据库关系</a> · <a href="#状态机与交易约束">状态机与交易约束</a> · <a href="#工程实现">工程实现</a>
+</p>
 
-TradeTrail 是一个面向单店场景的交易系统示例，覆盖商品、购物车、订单、库存、模拟支付、物流履约、售后与退款。项目由商城模块化单体、用户与店家两套 Vue 应用，以及独立的物流模拟服务组成。重点是交易状态与库存一致性、异步通知的幂等处理、失败后的可恢复性。
+用户可以在 Web 或 Android App 下单并跟踪订单。店家通过管理台维护库存、发货和处理售后，独立的物流模拟服务负责录入节点和投递回调。商城后端采用 Maven 多模块单体，主要关注订单与库存一致性、重复通知的幂等处理，以及失败后的恢复。
 
 > 当前支付和退款均为 mock，不发生真实资金交易。业务范围为单店、单币种、单仓、单包裹、按商品购买、整单退款；没有独立的多规格 SKU、拆单或部分退款。实际完成度与待验收项以[项目方案](docs/Plan.md)为准。
 
-## 目录
+## 界面展示
 
-- [系统架构](#系统架构)
-- [业务流程](#业务流程)
-- [数据库关系](#数据库关系)
-- [状态机与交易约束](#状态机与交易约束)
-- [工程实现](#工程实现)
-- [本地运行](#本地运行)
-- [验证与文档](#验证与文档)
+以下截图来自本地运行环境，使用演示数据。Android 截图来自模拟器中的调试 APK，商品照片的出处和许可见[商品图片与对象存储](docs/商品图片与对象存储.md)。
+
+**用户 Web · 商城首页**
+
+![用户 Web 商城首页](docs/images/customer-web-home.png)
+
+| 店家 Web · 商品与库存 | 物流 Web · 节点投递 |
+|---|---|
+| [![店家 Web 商品与库存首页](docs/images/merchant-web-home.png)](docs/images/merchant-web-home.png) | [![物流 Web 操作首页](docs/images/logistics-web-home.png)](docs/images/logistics-web-home.png) |
+
+**Android App · 商城首页**
+
+<img src="docs/images/android-home.png" width="280" alt="Android 模拟器中的商迹商城首页">
+
+<details>
+<summary>更多页面：店家售后与用户退款结果</summary>
+
+| 店家售后管理 | 用户移动端售后结果 |
+|---|---|
+| ![店家售后管理](docs/images/merchant-after-sales.png) | ![用户移动端售后结果](docs/images/customer-refund-mobile.png) |
+
+</details>
 
 ## 系统架构
 
 | 入口 | 技术 | 职责 |
 |---|---|---|
-| 用户商城 | Vue 3、TypeScript、Vant、Pinia | 浏览、结算、支付、查询订单与物流、申请售后 |
+| 用户商城 Web | Vue 3、TypeScript、Vant、Pinia | 浏览、结算、支付、查询订单与物流、申请售后 |
+| 用户商城 Android | Capacitor、Android WebView | 共用用户 Web 的 Vue 页面与商城业务接口 |
 | 店家管理台 | Vue 3、TypeScript、Element Plus、Pinia | 商品与库存、发货、售后审核、失败任务恢复 |
 | 物流模拟端 | 独立 Spring Boot、Thymeleaf | 录入节点、持久化投递记录、签名推送与重试 |
 
 ```mermaid
 flowchart LR
-    Customer[用户商城] -->|HTTP /api| API
+    Customer[用户商城 Web] -->|HTTP /api| API
+    Android[用户商城 Android] -->|HTTP| API
     Merchant[店家管理台] -->|HTTP /api| API
     Logistics[物流模拟服务] -->|签名 HTTP 回调| API
     API[tradetrail-api<br/>认证、接口、幂等] --> App[tradetrail-application<br/>用例与事务]
@@ -35,10 +62,11 @@ flowchart LR
     Boot --> Persistence
     Boot --> Mock
     Persistence --> MallDB[(商城数据库)]
+    API -->|读取商品图| MinIO[(MinIO)]
     Logistics --> LogisticsDB[(物流数据库)]
 ```
 
-商城 Maven 工程包含 7 个模块。`tradetrail-boot` 装配接口、应用、持久化和 mock 渠道；Controller 按角色与业务资源分组。物流服务只通过 HTTP 与商城交互，使用自己的数据库，不依赖商城领域 JAR。更细的依赖和数据写入边界见[业务分层设计](docs/design/02-业务分层设计图.md)。
+根 Maven 工程包含 6 个商城模块和 1 个独立物流模块。`tradetrail-boot` 装配接口、应用、持久化和 mock 渠道，Controller 按角色与业务资源分组。物流服务通过 HTTP 与商城交互，使用自己的数据库。模块依赖和数据写入边界见[业务分层设计](docs/design/02-业务分层设计图.md)。
 
 | 层或模块 | 主要责任 |
 |---|---|
@@ -48,6 +76,7 @@ flowchart LR
 | `tradetrail-persistence` | MyBatis-Plus Mapper、交易 SQL、持久化适配器 |
 | `tradetrail-channel-mock` | 模拟支付与签名通知协议 |
 | `tradetrail-boot` | 启动装配、Flyway、定时任务与集成测试 |
+| `tradetrail-logistics-simulator` | 独立物流服务、Thymeleaf 操作页、轨迹投递与重试 |
 
 ## 业务流程
 
@@ -97,6 +126,7 @@ erDiagram
     product {
         BIGINT id PK
         BIGINT price_cents
+        VARCHAR image_key
         BOOLEAN published
     }
     stock {
@@ -232,7 +262,7 @@ stateDiagram-v2
 | 异步恢复 | 商城 outbox/inbox、物流持久化投递和退避重试；失败退款与耗尽重试事件可由店家人工恢复。 |
 | 自动化验证 | JUnit、MockMvc、Testcontainers MySQL、ArchUnit、Playwright 与 GitHub Actions。 |
 
-技术栈为 Java 21、Spring Boot 3.5.16、MyBatis-Plus 3.5.17、Flyway、MySQL 8.4、H2、Vue 3、TypeScript 和 Vite。Compose 提供 MySQL 与可选 Redis；当前业务没有接入 Redis 或消息队列。列表查询仍有全量读取后分页的实现，生产容量、多实例与进程故障恢复尚需专项验收，详见[项目方案](docs/Plan.md)。
+技术栈为 Java 21、Spring Boot 3.5.16、MyBatis-Plus 3.5.17、Flyway、MySQL 8.4、H2、Vue 3、TypeScript 和 Vite。Compose 提供 MySQL、MinIO 和可选 Redis，商品演示照片由 MinIO 存储。列表查询仍有全量读取后分页的实现，生产容量、多实例与进程故障恢复尚需专项验收，详见[项目方案](docs/Plan.md)。
 
 ## 本地运行
 
@@ -266,10 +296,15 @@ npm --prefix frontend/merchant run dev
 | 用户商城 | `http://127.0.0.1:5173` | `customer / customer123` |
 | 店家管理台 | `http://127.0.0.1:5174` | `merchant / merchant123` |
 | 物流模拟端 | `http://localhost:8081` | `logistics / logistics123` |
+| 用户商城 Android | Android Studio 模拟器，App 默认访问 `10.0.2.2:8080` | 同用户商城 |
+
+Android 从仓库根目录执行 `npm --prefix frontend/customer run android:sync`，再用 Android Studio 打开 `frontend/customer/android`。安装与端口配置见[Android 本地调试](docs/Android-本地调试.md)。
 
 新库没有预置商品，先用店家端创建商品、录入库存并上架。用户和店家使用不同浏览器配置文件，或分别使用普通与无痕窗口，以免同一主机上的会话 Cookie 相互覆盖。默认数据写入仓库 `data/` 下的两份独立 H2 文件库，重启会保留。演示账号和默认密钥仅供本地使用。
 
 MySQL 开发模式先执行 `docker compose up -d mysql`，再给两个 Java 进程分别追加 `--spring.profiles.active=mysql`。Compose 只启动中间件，不启动 Java 服务或前端；切换 profile 不迁移 H2 数据。环境变量、端口联动及静态部署见[开发与部署参考](docs/development-and-deployment.md)。
+
+商品图存储可通过 `docker compose up -d --wait minio` 启动，登录配置填写在本地 `.env`。分桶和导入方式见[商品图片与对象存储](docs/商品图片与对象存储.md)。
 
 ## 验证与文档
 
@@ -293,11 +328,3 @@ MySQL 集成测试需要 Docker；浏览器测试使用独立 H2 内存库，并
 | [订单与相关状态机](docs/design/01-订单状态机.md) | 状态转换、库存、竞争与补偿 |
 | [测试与调试](docs/testing.md) / [开发与部署](docs/development-and-deployment.md) | 验收步骤、配置、运行与排错 |
 | [Agent 规范](agent.md) / [AI 资源](ai-agent/README.md) | 仓库协作要求与项目工具 |
-
-### 界面展示
-
-本地 Chromium 验收截图：
-
-| 店家商品与库存 | 店家售后管理 | 用户移动端售后结果 |
-|---|---|---|
-| ![店家商品与库存](docs/images/merchant-products.png) | ![店家售后管理](docs/images/merchant-after-sales.png) | ![用户移动端售后结果](docs/images/customer-refund-mobile.png) |

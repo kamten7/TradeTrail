@@ -1,0 +1,1 @@
+ALTER TABLE product ADD COLUMN image_key VARCHAR(160);

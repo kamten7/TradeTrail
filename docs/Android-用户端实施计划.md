@@ -82,7 +82,7 @@ frontend/
 
 ## 5. 本机准备与构建顺序
 
-已在本机检测到 Node `v24.18.0`、npm `11.16.0`、Android Studio 安装路径 `D:\Android Studio`、SDK 平台和 `adb.exe`；`adb` 未加入当前终端的 `PATH`。这些只证明文件存在，**未证明 Capacitor/Gradle 已构建成功或模拟器已可运行**。实施第 0 批时应对照所选 Capacitor 版本的[官方环境要求](https://capacitorjs.com/docs/getting-started/environment-setup)完成实际构建验证。
+Android 构建需要 Node.js、Android Studio、JDK 21、Android SDK Platform 36 和模拟器镜像。按[本地调试说明](Android-本地调试.md)配置本机环境，版本兼容性以[Capacitor 官方环境要求](https://capacitorjs.com/docs/getting-started/environment-setup)为准。
 
 预期开发循环：
 

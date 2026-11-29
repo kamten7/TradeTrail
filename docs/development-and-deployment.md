@@ -15,6 +15,8 @@
 | `spring.datasource.url` | 两个后端 | 可直接覆盖 JDBC URL；默认文件相对于进程工作目录 |
 | `TRADETRAIL_DB_URL` | 商城 MySQL | `localhost:3310/tradetrail`，完整 URL 见配置文件 |
 | `TRADETRAIL_LOGISTICS_DB_URL` | 物流 MySQL | `localhost:3310/tradetrail_logistics` |
+| `TRADETRAIL_MINIO_USER` / `TRADETRAIL_MINIO_PASSWORD` | MinIO | 仓库根目录的本地 `.env` |
+| `TRADETRAIL_PRODUCT_IMAGES_URL` | 商城商品图桶 | `http://127.0.0.1:9100/tradetrail-product-images/` |
 | `TRADETRAIL_DB_USER` / `TRADETRAIL_DB_PASSWORD` | 两个后端 MySQL | 本地演示均为 `tradetrail` |
 | `TRADETRAIL_API_TARGET` | 两个前端 | `http://127.0.0.1:8080`，修改后重启 Vite |
 | `tradetrail.payment.callback-url` | 商城 | `http://127.0.0.1:8080`，mock 支付通知回调目标 |
@@ -99,7 +101,7 @@ npm --prefix frontend run format:check
 
 ## 本机演示部署
 
-仓库提供开发启动和可独立打包的产物，目前 Docker Compose 只编排 MySQL 与 Redis，未编排商城、物流服务或前端。演示部署由两个 Java 进程、两套静态前端和独立数据库组成。
+Docker Compose 编排 MySQL、Redis 和 MinIO。商城与物流服务分别运行在两个 Java 进程中，用户和店家 Web 可独立打包为静态资源。商品照片通过商城 API 转发，MinIO 的启动、分桶和照片许可见[商品图片与对象存储](商品图片与对象存储.md)。
 
 | 产物 | 生成方式 | 运行方式 |
 |---|---|---|

@@ -29,6 +29,31 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+  minio:
+    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    environment:
+      MINIO_ROOT_USER: ${TRADETRAIL_MINIO_USER:-}
+      MINIO_ROOT_PASSWORD: ${TRADETRAIL_MINIO_PASSWORD:-}
+    ports:
+      - "127.0.0.1:9100:9000"
+      - "127.0.0.1:9101:9001"
+    volumes:
+      - minio_data:/data
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        : "$${MINIO_ROOT_USER:?Set TRADETRAIL_MINIO_USER in .env}"
+        : "$${MINIO_ROOT_PASSWORD:?Set TRADETRAIL_MINIO_PASSWORD in .env}"
+        exec /usr/bin/docker-entrypoint.sh "$$@"
+      - --
+    command: ["server", "/data", "--console-address", ":9001"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 volumes:
   mysql_data:
   redis_data:
+  minio_data:

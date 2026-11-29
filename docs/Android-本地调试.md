@@ -23,7 +23,7 @@ npm run android:open
 
 在 Android Studio 选择本机模拟器，然后运行 `app`。也可以手动打开 `frontend/customer/android`。
 
-本机 Android Studio 装在 `D:\Android Studio`。如果 `android:open` 未找到它，可先设置 `$env:CAPACITOR_ANDROID_STUDIO_PATH = 'D:\Android Studio\bin\studio64.exe'`。
+如果 `android:open` 未定位到 Android Studio，在当前终端将 `CAPACITOR_ANDROID_STUDIO_PATH` 设置为本机的 Android Studio 可执行文件路径即可。
 
 App 默认访问模拟器到开发机的地址 `http://10.0.2.2:8080`。如果 IDEA 中改了商城端口，先在当前 PowerShell 设置对应端口，再重新同步和构建。[Android 模拟器网络](https://developer.android.com/studio/run/emulator-networking-address)
 
@@ -46,6 +46,7 @@ APK 位于 `frontend/customer/android/app/build/outputs/apk/debug/app-debug.apk`
 ## 4. 请求与恢复
 
 - App 从安装包加载页面，使用 Capacitor 原生 HTTP 访问商城，继续使用现有 Cookie、CSRF 和订单接口。Android 的 HTTP 明文许可限定在调试构建与 `10.0.2.2`。
+- 商品照片通过商城 API 获取。使用有照片数据的 MySQL 开发库时，同时启动本地 MinIO。[商品图片与对象存储](商品图片与对象存储.md)
 - 调试商城地址以同步时的构建为准。能打开 App 但商品加载失败时，先检查 IDEA 的商城端口，再确认已重新同步。
 - Android 在发送交易写请求前，将请求号写入应用私有存储。订单提交结果未知时，重新打开购物车会先查询近期订单。找到原订单后可直接查看。若尚未查到，按原商品、数量与收货信息重试会沿用原请求号。恢复数据只保存请求号和摘要。
 - 切至后台会暂停订单轮询。返回 App 后会刷新会话与订单。系统返回键优先关闭弹层或确认框。

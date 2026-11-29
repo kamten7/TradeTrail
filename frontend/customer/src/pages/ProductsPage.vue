@@ -54,7 +54,7 @@ onMounted(load)
     <div v-else class="product-grid">
       <article v-for="p in filtered" :key="p.id" class="product-card">
         <RouterLink :to="'/products/' + p.id" class="product-link">
-          <ProductArt :name="p.name" />
+          <ProductArt :name="p.name" :product-id="p.id" :image-key="p.imageKey" />
           <h3>{{ p.name }}</h3>
         </RouterLink>
         <div class="product-body">

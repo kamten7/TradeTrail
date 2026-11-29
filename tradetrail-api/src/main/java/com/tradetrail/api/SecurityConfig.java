@@ -31,7 +31,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .ignoringRequestMatchers("/callbacks/**"))
                 .authorizeHttpRequests(
-                        auth -> auth.requestMatchers(HttpMethod.GET, "/products", "/products/*", "/session")
+                        auth -> auth.requestMatchers(HttpMethod.GET, "/products", "/products/*", "/products/*/image",
+                                "/session")
                                 .permitAll()
                                 .requestMatchers("/callbacks/**")
                                 .permitAll()

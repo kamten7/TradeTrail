@@ -6,6 +6,7 @@ export type Product = {
   priceCents: number
   available: number
   published: boolean
+  imageKey?: string | null
 }
 export type OrderItem = {
   productId: number

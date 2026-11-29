@@ -25,7 +25,7 @@ public class MyBatisCatalogStore implements CatalogStore {
         row.priceCents = priceCents;
         row.published = false;
         mapper.insert(row);
-        return new Product(row.id, name, description, priceCents, false, initialStock);
+        return new Product(row.id, name, description, priceCents, false, initialStock, null);
     }
 
     @Override

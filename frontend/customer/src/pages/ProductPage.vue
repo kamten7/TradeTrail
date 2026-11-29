@@ -38,7 +38,7 @@ watch(() => route.params.id, load, { immediate: true })
       <van-button size="small" @click="load">重试</van-button>
     </div>
     <article v-else-if="product" class="product-detail">
-      <ProductArt :name="product.name" />
+      <ProductArt :name="product.name" :product-id="product.id" :image-key="product.imageKey" />
       <div class="product-detail-copy">
         <h1>{{ product.name }}</h1>
         <p v-if="product.description">{{ product.description }}</p>
