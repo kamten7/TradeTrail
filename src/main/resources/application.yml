@@ -1,0 +1,25 @@
+# 商城默认使用 H2 文件库，交易连接使用 UTC 与读已提交隔离。
+server:
+  port: 8080
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/tradetrail-course;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SET TIME ZONE 'UTC'
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    local-cache-scope: STATEMENT
+tradetrail:
+  accounts:
+    customer-hash: '${TRADETRAIL_CUSTOMER_HASH:{bcrypt}$2a$10$Dn/EFVktdBZn/4/EPEXwWecP33XnZA71kOfZwp7Q16.I4VxnG1UZq}'
+    merchant-hash: '${TRADETRAIL_MERCHANT_HASH:{bcrypt}$2a$10$NTIcGci3RryzHxILZ4k3uOs8iOdNVOXF5qNm.aVkqkLZhJlfASx0S}'
+    logistics-hash: '${TRADETRAIL_LOGISTICS_HASH:{bcrypt}$2a$10$748F1mOVHeSngi7Vto7Qq.PbtGB9.kOk3ek1GUGcUoHthsKwNaePy}'

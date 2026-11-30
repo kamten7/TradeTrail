@@ -10,3 +10,4 @@ frontend/customer/dist-android/
 .vscode/
 **/test-results/
 **/playwright-report/
+frontend/customer/android/

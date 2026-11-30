@@ -34,8 +34,6 @@ const filtered = computed(() =>
   ),
 )
 const rows = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
-const published = computed(() => products.value.filter((p) => p.published).length)
-const lowStock = computed(() => products.value.filter((p) => p.available <= 5).length)
 const rules = {
   name: [{ required: true, message: '请输入商品名称', trigger: 'blur' }],
   priceCents: [
@@ -155,28 +153,6 @@ onMounted(load)
     <PageHeading title="商品与库存" description="管理店铺商品，让每一份库存都有记录。">
       <el-button type="primary" @click="open()">＋ 新建商品</el-button>
     </PageHeading>
-    <div class="metrics">
-      <div class="metric metric-accent">
-        <div class="metric-label">全部商品</div>
-        <div class="metric-value">{{ products.length }}</div>
-        <div class="metric-note">店铺商品总数</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">正在销售</div>
-        <div class="metric-value">{{ published }}</div>
-        <div class="metric-note">已上架商品</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">未上架</div>
-        <div class="metric-value">{{ products.length - published }}</div>
-        <div class="metric-note">草稿与已下架商品</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">库存关注</div>
-        <div class="metric-value">{{ lowStock }}</div>
-        <div class="metric-note">可售库存不超过 5 件</div>
-      </div>
-    </div>
     <LoadError :message="error" @retry="load" />
     <el-card class="table-card">
       <div class="table-toolbar">

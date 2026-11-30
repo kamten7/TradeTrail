@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">商迹</string>
-    <string name="title_activity_main">商迹</string>
-    <string name="package_name">com.tradetrail.customer</string>
-    <string name="custom_url_scheme">com.tradetrail.customer</string>
-</resources>

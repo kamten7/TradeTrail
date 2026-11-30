@@ -19,7 +19,9 @@ async function signOut() {
     <div class="account-card">
       <div class="account-avatar"><van-icon name="user-o" size="32" /></div>
       <h1>{{ auth.user || '欢迎来到商迹' }}</h1>
-      <p v-if="!auth.user" class="muted">登录后查看订单、物流与售后进度。</p>
+      <p class="muted">
+        {{ auth.user ? '你的每一笔订单，都有迹可循。' : '登录后查看订单、物流与售后进度。' }}
+      </p>
       <van-button v-if="!auth.user" type="primary" to="/login" class="form-submit">
         登录账号
       </van-button>

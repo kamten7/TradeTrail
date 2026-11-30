@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商迹物流工作台</title>
+  <link rel="stylesheet" href="/logistics/style.css">
+  <script src="/logistics/form.js" type="module"></script>
+</head>
+<body>
+  <header><a href="/customer/">商迹商城</a><a href="/merchant/">商家管理台</a></header>
+  <main>
+    <h1>物流工作台</h1>
+    <p id="result" role="status" aria-live="polite"></p>
+    <form id="login" hidden>
+      <label>账号<input name="username" autocomplete="username" required></label>
+      <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
+      <button>登录物流工作台</button>
+    </form>
+    <form id="tracking" hidden>
+      <label>运单号<input name="trackingNo" maxlength="100" placeholder="粘贴商家发货生成的运单号" required></label>
+      <label>节点<select name="status">
+        <option value="PICKED_UP">已揽收</option><option value="IN_TRANSIT">运输中</option>
+        <option value="OUT_FOR_DELIVERY">派送中</option><option value="DELIVERED">已妥投</option>
+        <option value="EXCEPTION">运输异常</option><option value="RESUMED">恢复运输</option>
+      </select></label>
+      <label>地点<input name="location" maxlength="120" required></label>
+      <button>保存物流节点</button>
+    </form>
+    <button id="logout" hidden>退出登录</button>
+  </main>
+</body>
+</html>

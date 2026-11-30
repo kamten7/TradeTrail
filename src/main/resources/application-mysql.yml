@@ -1,0 +1,8 @@
+# 商城 MySQL 连接由环境变量覆盖，避免把部署凭据写入代码。
+spring:
+  datasource:
+    url: ${TRADETRAIL_DB_URL:jdbc:mysql://localhost:3311/tradetrail_course?sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${TRADETRAIL_DB_USER:tradetrail}
+    password: ${TRADETRAIL_DB_PASSWORD:tradetrail}
+    hikari:
+      connection-init-sql: SET time_zone = '+00:00'

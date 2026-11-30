@@ -22,7 +22,6 @@ const filtered = computed(() =>
   ),
 )
 const rows = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
-const count = (state: string) => orders.value.filter((o) => o.status === state).length
 async function load() {
   loading.value = true
   error.value = ''
@@ -66,28 +65,6 @@ onMounted(load)
     <PageHeading title="订单履约" description="从支付确认到包裹发出，及时处理每一份订单。">
       <el-button :loading="loading" @click="load">刷新订单</el-button>
     </PageHeading>
-    <div class="metrics">
-      <div class="metric metric-accent">
-        <div class="metric-label">待发货</div>
-        <div class="metric-value">{{ count('AWAITING_SHIPMENT') }}</div>
-        <div class="metric-note">付款完成，待安排发货</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">运输中</div>
-        <div class="metric-value">{{ count('SHIPPED') }}</div>
-        <div class="metric-note">已发出，待确认收货</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">履约完成</div>
-        <div class="metric-value">{{ count('COMPLETED') }}</div>
-        <div class="metric-note">用户已确认或自动完成</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">售后暂停</div>
-        <div class="metric-value">{{ orders.filter((o) => o.fulfillmentHold).length }}</div>
-        <div class="metric-note">先处理售后，再继续履约</div>
-      </div>
-    </div>
     <LoadError :message="error" @retry="load" />
     <el-card class="table-card">
       <div class="table-toolbar">

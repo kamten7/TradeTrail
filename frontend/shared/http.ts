@@ -17,31 +17,14 @@ export class ApiError extends Error {
 let csrf = ''
 let user = ''
 const pending = new Map<string, Promise<unknown>>()
-const REQUEST_TIMEOUT_MS = 15_000
-let transport: typeof fetch = (...args) => fetch(...args)
-type RequestKeyStorage = {
-  getItem(key: string): string | null | Promise<string | null>
-  setItem(key: string, value: string): void | Promise<void>
-  removeItem(key: string): void | Promise<void>
-}
-let requestKeys: RequestKeyStorage | undefined
-
-// 默认沿用浏览器代理；用户端可在启动时注入 Android 请求和存储。
-export function configureHttp(options: {
-  transport: typeof fetch
-  requestKeys: RequestKeyStorage
-}) {
-  transport = options.transport
-  requestKeys = options.requestKeys
-}
 
 async function request(path: string, options: RequestInit = {}): Promise<Response> {
   let response: Response
   try {
-    response = await transport('/api' + path, {
+    response = await fetch((import.meta.env.DEV ? '/api' : '') + path, {
       ...options,
       credentials: 'include',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(15000),
     })
   } catch (error) {
     const timeout =
@@ -101,15 +84,9 @@ export async function logout(): Promise<void> {
   user = ''
 }
 
-export async function api<T>(
-  path: string,
-  method = 'GET',
-  body?: unknown,
-  onRequestKey?: (key: string, storageKey: string) => void | Promise<void>,
-): Promise<T> {
+export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const payload = body === undefined ? '' : JSON.stringify(body)
   const identity = user + ':' + method + ':' + path + ':' + payload
-  const storage = requestKeys ?? sessionStorage
   if (method !== 'GET' && pending.has(identity)) return pending.get(identity) as Promise<T>
   const execute = async () => {
     let storageKey = ''
@@ -119,15 +96,8 @@ export async function api<T>(
       storageKey =
         'tradetrail:pending:' +
         Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')
-      const previousKey = await storage.getItem(storageKey)
-      key = previousKey || crypto.randomUUID()
-      if (!previousKey) await storage.setItem(storageKey, key)
-      try {
-        await onRequestKey?.(key, storageKey)
-      } catch (error) {
-        if (!previousKey) await storage.removeItem(storageKey)
-        throw error
-      }
+      key = sessionStorage.getItem(storageKey) || crypto.randomUUID()
+      sessionStorage.setItem(storageKey, key)
     }
     try {
       const response = await request(path, {
@@ -139,7 +109,7 @@ export async function api<T>(
         body: body === undefined ? undefined : payload,
       })
       const result = response.status === 204 ? undefined : await jsonResponse<T>(response)
-      if (storageKey) await storage.removeItem(storageKey)
+      if (storageKey) sessionStorage.removeItem(storageKey)
       return result as T
     } catch (error) {
       const retryable = [
@@ -149,17 +119,8 @@ export async function api<T>(
         'INTERNAL_ERROR',
         'INVALID_RESPONSE',
       ]
-      const sessionNeedsRefresh =
-        requestKeys &&
-        error instanceof ApiError &&
-        ['UNAUTHENTICATED', 'FORBIDDEN'].includes(error.code)
-      if (
-        storageKey &&
-        error instanceof ApiError &&
-        !retryable.includes(error.code) &&
-        !sessionNeedsRefresh
-      )
-        await storage.removeItem(storageKey)
+      if (storageKey && error instanceof ApiError && !retryable.includes(error.code))
+        sessionStorage.removeItem(storageKey)
       if (error instanceof ApiError && error.code === 'UNAUTHENTICATED')
         window.dispatchEvent(new Event('tradetrail:unauthenticated'))
       throw error

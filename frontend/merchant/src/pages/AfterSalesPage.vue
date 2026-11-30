@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 售后审核与验收按工单状态显示可执行动作。
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { api, label, type AfterSale } from '../api'
 import PageHeading from '../components/PageHeading.vue'
 import LoadError from '../components/LoadError.vue'
@@ -59,29 +59,6 @@ async function decide() {
     busy.value = false
   }
 }
-async function receive(c: AfterSale, qualified: boolean) {
-  try {
-    await ElMessageBox.confirm(
-      qualified
-        ? '确认已收到退货且质检合格？库存将回补，并开始退款。'
-        : '确认已收到退货但质检不合格？将开始退款，库存不回补。',
-      '退货验收',
-      { confirmButtonText: '确认验收', cancelButtonText: '取消' },
-    )
-  } catch {
-    return
-  }
-  busy.value = true
-  try {
-    await api('/admin/after-sales/' + c.id + '/receipts', 'POST', { qualified })
-    ElMessage.success('已验收，退款处理中')
-    await load()
-  } catch (e) {
-    ElMessage.error((e as Error).message)
-  } finally {
-    busy.value = false
-  }
-}
 onMounted(load)
 </script>
 <template>
@@ -89,32 +66,6 @@ onMounted(load)
     <PageHeading title="售后管理" description="认真处理每一次申请，让客户服务有据可查。">
       <el-button :loading="loading" @click="load">刷新进度</el-button>
     </PageHeading>
-    <div class="metrics">
-      <div class="metric metric-accent">
-        <div class="metric-label">待审核</div>
-        <div class="metric-value">{{ cases.filter((c) => c.status === 'APPLIED').length }}</div>
-        <div class="metric-note">需要店家处理的申请</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">退货处理中</div>
-        <div class="metric-value">
-          {{
-            cases.filter((c) => ['WAITING_RETURN', 'RETURN_IN_TRANSIT'].includes(c.status)).length
-          }}
-        </div>
-        <div class="metric-note">待寄回或待验收</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">退款处理中</div>
-        <div class="metric-value">{{ cases.filter((c) => c.status === 'REFUNDING').length }}</div>
-        <div class="metric-note">等待退款确认</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">退款完成</div>
-        <div class="metric-value">{{ cases.filter((c) => c.status === 'REFUNDED').length }}</div>
-        <div class="metric-note">已完成的服务记录</div>
-      </div>
-    </div>
     <LoadError :message="error" @retry="load" />
     <el-card class="table-card">
       <div class="table-toolbar">
@@ -126,14 +77,7 @@ onMounted(load)
           @change="page = 1"
         >
           <el-option
-            v-for="s in [
-              'APPLIED',
-              'WAITING_RETURN',
-              'RETURN_IN_TRANSIT',
-              'REFUNDING',
-              'REFUNDED',
-              'REJECTED',
-            ]"
+            v-for="s in ['APPLIED', 'REFUNDED', 'REJECTED']"
             :key="s"
             :label="label(s)"
             :value="s"
@@ -150,11 +94,8 @@ onMounted(load)
         </el-table-column>
         <el-table-column label="申请内容" min-width="240">
           <template #default="{ row }">
-            <strong>{{ row.type === 'REFUND_ONLY' ? '整单退款' : '退货退款' }}</strong>
+            <strong>整单退款</strong>
             <div class="cell-sub">{{ row.reason }}</div>
-            <div v-if="row.returnTrackingNo" class="cell-sub">
-              退货运单：{{ row.returnTrackingNo }}
-            </div>
           </template>
         </el-table-column>
         <el-table-column label="处理状态" min-width="160">
@@ -178,21 +119,7 @@ onMounted(load)
             <el-button v-if="row.status === 'APPLIED'" type="primary" link @click="open(row)">
               审核申请
             </el-button>
-            <template v-else-if="row.status === 'RETURN_IN_TRANSIT'">
-              <el-button type="primary" link :disabled="busy" @click="receive(row, true)">
-                质检合格
-              </el-button>
-              <el-button link :disabled="busy" @click="receive(row, false)">不回补库存</el-button>
-            </template>
-            <span v-else class="cell-sub">
-              {{
-                row.status === 'WAITING_RETURN'
-                  ? '等待客户寄回'
-                  : row.status === 'REFUNDING'
-                    ? '等待退款结果'
-                    : '已处理'
-              }}
-            </span>
+            <span v-else class="cell-sub">已处理</span>
           </template>
         </el-table-column>
         <template #empty><el-empty description="暂无售后申请" /></template>

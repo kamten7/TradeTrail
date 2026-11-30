@@ -1,23 +1,25 @@
 // 从浏览器验证交易闭环及响应丢失后的幂等恢复。
 import { test, expect } from '@playwright/test'
 
-const merchantUrl = process.env.MERCHANT_URL || 'http://127.0.0.1:15174'
-const customerUrl = process.env.CUSTOMER_URL || 'http://127.0.0.1:15173'
+const baseUrl = process.env.COURSE_URL || 'http://127.0.0.1:18080'
+const merchantUrl = baseUrl + '/merchant/'
+const customerUrl = baseUrl + '/customer/'
 
-test('merchant login, checkout, payment, shipment, receipt and return refund', async ({
-  browser,
-}) => {
+test('three roles complete checkout, delivery and refund', async ({ browser }) => {
   const merchantContext = await browser.newContext()
   const customerContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
   })
+  const logisticsContext = await browser.newContext()
+  const logistics = await logisticsContext.newPage()
   const merchant = await merchantContext.newPage()
   const customer = await customerContext.newPage()
   const errors: string[] = []
   merchant.on('pageerror', (e) => errors.push(e.message))
   customer.on('pageerror', (e) => errors.push(e.message))
+  logistics.on('pageerror', (e) => errors.push(e.message))
   await merchant.goto(merchantUrl)
   await expect(merchant.getByRole('heading', { name: '欢迎回到商迹' })).toBeVisible()
   await merchant.screenshot({ path: 'test-results/merchant-login.png', fullPage: true })
@@ -46,27 +48,23 @@ test('merchant login, checkout, payment, shipment, receipt and return refund', a
   })
 
   await customer.goto(customerUrl)
-  await expect(customer.getByRole('heading', { name: /把日常.*用得更顺手/ })).toBeVisible()
+  await expect(customer.getByRole('heading', { name: '店铺好物' })).toBeVisible()
   await customer.getByRole('searchbox').fill(productName)
   await customer.getByRole('button', { name: '加购' }).click()
   await customer.getByPlaceholder('请输入密码').fill('customer123')
   await customer.getByRole('button', { name: '登录商城' }).click()
   await expect(customer.getByRole('heading', { name: '我的购物车' })).toBeVisible()
-  await customer.goto(customerUrl + '/products')
-  await customer.getByRole('searchbox').fill(productName)
-  await customer.getByRole('link', { name: productName, exact: true }).click()
-  await expect(customer.getByRole('heading', { name: productName })).toBeVisible()
-  await customer.getByRole('link', { name: '‹ 返回商品' }).click()
+  await customer.goto(customerUrl + '#/products')
   await customer.getByRole('searchbox').fill(productName)
   await customer.getByRole('button', { name: '加购' }).click()
   await expect(customer.getByText('已加入购物车')).toBeVisible()
-  await customer.goto(customerUrl + '/cart')
+  await customer.goto(customerUrl + '#/cart')
   await expect(customer.getByText(productName).first()).toBeVisible()
   await customer
     .getByPlaceholder('请填写收货人、联系电话和详细地址')
     .fill('测试收件人，测试电话，香港测试地址')
   const checkoutKeys: string[] = []
-  await customer.route('**/api/cart/checkout', async (route) => {
+  await customer.route('**/cart/checkout', async (route) => {
     checkoutKeys.push(route.request().headers()['idempotency-key'])
     if (checkoutKeys.length === 1) {
       await route.fetch()
@@ -92,53 +90,44 @@ test('merchant login, checkout, payment, shipment, receipt and return refund', a
   await orderRow.getByRole('button', { name: '发货', exact: true }).click()
   await merchant.getByRole('button', { name: '确认发货' }).click()
   await expect(orderRow.getByText('已发货', { exact: true })).toBeVisible()
+  await orderRow.getByRole('button', { name: '查看详情' }).click()
+  const trackingNo = await merchant
+    .getByText(/^MOCK-/)
+    .first()
+    .innerText()
+  await merchant.getByRole('dialog', { name: '订单详情' }).locator('.el-dialog__headerbtn').click()
+  await expect(merchant.getByRole('dialog', { name: '订单详情' })).toBeHidden()
+  await logistics.goto(baseUrl + '/logistics/')
+  await logistics.getByLabel('账号').fill('logistics')
+  await logistics.getByLabel('密码').fill('logistics123')
+  await logistics.getByRole('button', { name: '登录物流工作台' }).click()
+  await logistics.getByLabel('运单号').fill(trackingNo)
+  await logistics.getByLabel('节点').selectOption('DELIVERED')
+  await logistics.getByLabel('地点').fill('校内驿站')
+  await logistics.getByRole('button', { name: '保存物流节点' }).click()
+  await expect(logistics.getByRole('status')).toContainText('已保存运单')
+  await customer.getByRole('button', { name: '刷新', exact: true }).click()
+  await order.getByRole('button', { name: '查看物流' }).click()
+  await expect(customer.getByText('校内驿站')).toBeVisible()
+  await customer.locator('.van-popup__close-icon').click()
   await customer.getByRole('button', { name: '刷新', exact: true }).click()
   await order.getByRole('button', { name: '确认收货' }).click()
   await customer.getByRole('button', { name: '确认', exact: true }).click()
   await expect(order.getByText('已完成', { exact: true })).toBeVisible()
   await order.getByRole('button', { name: '申请售后' }).click()
-  const reason = '验收退货 ' + Date.now()
+  const reason = '验收退款 ' + Date.now()
   await customer.getByPlaceholder('请描述需要售后的原因').fill(reason)
   await customer.getByRole('button', { name: '提交', exact: true }).click()
   await expect(order.getByText('待审核', { exact: true })).toBeVisible()
   await merchant.getByRole('link', { name: '售后管理', exact: true }).click()
   const caseRow = merchant.getByRole('row').filter({ hasText: reason })
   await caseRow.getByRole('button', { name: '审核申请' }).click()
-  await merchant.getByPlaceholder('请填写清晰的处理理由').fill('同意退货，收到后退款')
+  await merchant.getByPlaceholder('请填写清晰的处理理由').fill('同意模拟整单退款')
   await merchant.getByRole('button', { name: '确认审核' }).click()
-  await expect(caseRow.getByText('等待客户寄回')).toBeVisible()
+  await expect(caseRow.getByText('退款完成', { exact: true })).toBeVisible()
   await customer.getByRole('button', { name: '刷新', exact: true }).click()
-  await order.getByRole('button', { name: '填写退货运单' }).click()
-  await customer.getByPlaceholder('请输入寄回包裹的运单号').fill('RETURN-' + Date.now())
-  await customer.getByRole('button', { name: '提交', exact: true }).click()
-  await merchant.getByRole('button', { name: '刷新进度' }).click()
-  await caseRow.getByRole('button', { name: '质检合格' }).click()
-  await merchant.getByRole('button', { name: '确认验收' }).click()
-  const orderNumber = await order.locator('.order-header strong').innerText()
-  await merchant.getByRole('link', { name: '异常恢复', exact: true }).click()
-  const failedRefund = merchant.getByRole('row').filter({ hasText: orderNumber })
-  await expect
-    .poll(async () => {
-      await merchant.getByRole('button', { name: '刷新状态' }).click()
-      await expect(merchant.locator('.el-loading-mask:visible')).toHaveCount(0)
-      return failedRefund.count()
-    })
-    .toBe(1)
-  await expect(failedRefund.getByText('模拟渠道暂时拒绝退款，请重试')).toBeVisible()
-  await failedRefund.getByRole('button', { name: '重试退款' }).click()
-  await expect(failedRefund).toHaveCount(0)
-  await expect
-    .poll(
-      async () => {
-        await customer.getByRole('button', { name: '刷新', exact: true }).click()
-        await expect(order).toBeVisible()
-        return order.getByText('退款完成', { exact: true }).count()
-      },
-      { timeout: 30000 },
-    )
-    .toBe(1)
+  await expect(order.getByText('退款完成', { exact: true })).toBeVisible()
   await expect(order.getByText('已完成', { exact: true })).toBeVisible()
-  await merchant.getByRole('link', { name: '售后管理', exact: true }).click()
   await expect(caseRow.getByText('退款完成', { exact: true })).toBeVisible()
   await merchant.screenshot({ path: 'test-results/merchant-after-sales.png', fullPage: true })
   await customer.screenshot({ path: 'test-results/customer-refund-mobile.png', fullPage: true })
@@ -147,6 +136,7 @@ test('merchant login, checkout, payment, shipment, receipt and return refund', a
     () => document.documentElement.scrollWidth > window.innerWidth,
   )
   expect(overflow).toBe(false)
+  await logisticsContext.close()
   await merchantContext.close()
   await customerContext.close()
 })
@@ -164,7 +154,7 @@ test('network failure is recoverable and does not expose Failed to fetch', async
 
 test('customer login page fits a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto(customerUrl + '/login')
+  await page.goto(customerUrl + '#/login')
   await expect(page.getByRole('heading', { name: '欢迎来到商迹' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
   await page.screenshot({ path: 'test-results/customer-login-mobile.png', fullPage: true })

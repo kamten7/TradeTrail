@@ -2,7 +2,7 @@ name: Verify
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 
@@ -28,8 +28,6 @@ jobs:
             frontend/package-lock.json
             frontend/customer/package-lock.json
             frontend/merchant/package-lock.json
-      - name: Backend, architecture and real MySQL regression
-        run: mvn -B -Pmysql-it verify
       - name: Install frontend dependencies
         run: |
           npm ci --prefix frontend
@@ -40,6 +38,8 @@ jobs:
           npm --prefix frontend run format:check
           npm --prefix frontend/customer run build
           npm --prefix frontend/merchant run build
+      - name: Package and verify the monolith on MySQL
+        run: mvn -B -Pmysql-it verify
       - name: Install Chromium
         working-directory: frontend
         run: npx playwright install --with-deps chromium
