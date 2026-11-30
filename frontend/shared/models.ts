@@ -33,8 +33,6 @@ export type Quote = {
   available: boolean
 }
 export type Payment = { id: string; status: string; amountCents: number }
-export type Refund = { id: string; status: string; amountCents: number }
-export type PaymentView = { payment: Partial<Payment>; refund: Partial<Refund> }
 export type AfterSale = {
   id: number
   orderId: number

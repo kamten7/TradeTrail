@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 订单页将支付、物流和售后进度分别展示。
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { showConfirmDialog, showFailToast, showSuccessToast } from 'vant'
 import {
   api,
@@ -9,27 +9,21 @@ import {
   label,
   type Order,
   type Payment,
-  type PaymentView,
   type AfterSale,
   type Tracking,
 } from '../api'
 const orders = ref<Order[]>([])
-const details = ref<Record<number, PaymentView>>({})
 const cases = ref<Record<number, AfterSale>>({})
 const error = ref('')
 const loading = ref(true)
 const busy = ref(false)
 const page = ref(0)
-const active = ref('all')
 const popup = ref(false)
 const popupMode = ref<'apply' | 'tracking'>('apply')
 const selected = ref<Order>()
 const input = ref('')
 const timeline = ref<Tracking[]>([])
 const trackingLoading = ref(false)
-const visible = computed(() =>
-  orders.value.filter((o) => active.value === 'all' || o.status === active.value),
-)
 const color = (status: string) =>
   status === 'COMPLETED' || status === 'REFUNDED'
     ? 'success'
@@ -45,7 +39,6 @@ async function load(quiet = false) {
     const result = await api<Order[]>('/orders?page=' + page.value)
     orders.value = result
     for (const o of result) {
-      details.value[o.id] = await api<PaymentView>('/orders/' + o.id + '/payments')
       if (['AWAITING_SHIPMENT', 'SHIPPED', 'COMPLETED', 'CLOSED_REFUNDED'].includes(o.status)) {
         try {
           cases.value[o.id] = await api<AfterSale>('/orders/' + o.id + '/after-sales')
@@ -156,26 +149,19 @@ onMounted(() => void load())
     <div class="section-title">
       <div>
         <h1>我的订单</h1>
-        <p>从下单到送达，每一步都看得见。</p>
       </div>
       <van-button size="small" plain :loading="loading" @click="load()">刷新</van-button>
     </div>
-    <van-tabs v-model:active="active" class="order-tabs" color="var(--tt-primary-active)">
-      <van-tab name="all" title="全部" />
-      <van-tab name="PENDING_PAYMENT" title="待付款" />
-      <van-tab name="AWAITING_SHIPMENT" title="待发货" />
-      <van-tab name="SHIPPED" title="待收货" />
-    </van-tabs>
     <div v-if="error" role="alert" class="error-panel">
       <p>{{ error }}</p>
       <van-button size="small" @click="load()">重试</van-button>
     </div>
     <van-skeleton v-if="loading" title :row="6" />
-    <van-empty v-else-if="!visible.length" description="暂无符合条件的订单">
+    <van-empty v-else-if="!orders.length" description="暂无符合条件的订单">
       <van-button type="primary" to="/products">看看店铺好物</van-button>
     </van-empty>
     <template v-else>
-      <article v-for="o in visible" :key="o.id" class="order-card">
+      <article v-for="o in orders" :key="o.id" class="order-card">
         <div class="row order-header">
           <strong>订单 #{{ o.id }}</strong>
           <van-tag :type="color(o.status)" plain>{{ label(o.status) }}</van-tag>
@@ -209,10 +195,6 @@ onMounted(() => void load())
             </van-tag>
           </div>
           <p>{{ cases[o.id].decisionReason || '商家将尽快处理你的申请。' }}</p>
-          <p v-if="details[o.id]?.refund.status">
-            退款：{{ label(details[o.id].refund.status!) }} ·
-            {{ money(details[o.id].refund.amountCents || 0) }}
-          </p>
         </div>
         <div class="order-actions">
           <template v-if="o.status === 'PENDING_PAYMENT'">
@@ -283,10 +265,10 @@ onMounted(() => void load())
         <template v-else>
           <van-field
             v-model="input"
-            :type="popupMode === 'apply' ? 'textarea' : 'text'"
+            type="textarea"
             label="申请原因"
             placeholder="请描述需要售后的原因"
-            :maxlength="popupMode === 'apply' ? 500 : 100"
+            :maxlength="500"
           />
           <van-button type="primary" block :loading="busy" class="form-submit" @click="submitPopup">
             提交

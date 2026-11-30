@@ -49,7 +49,6 @@ onMounted(load)
     <div class="section-title">
       <div>
         <h2>店铺好物</h2>
-        <p>发现适合日常的好选择</p>
       </div>
       <span class="muted">{{ products.length }} 件商品</span>
     </div>
@@ -67,7 +66,7 @@ onMounted(load)
         </div>
         <div class="product-body">
           <h3>{{ p.name }}</h3>
-          <p class="product-description">{{ p.description || '官方店铺直售，品质用心呈现。' }}</p>
+          <p v-if="p.description" class="product-description">{{ p.description }}</p>
           <div class="product-bottom">
             <span class="product-price">{{ money(p.priceCents) }}</span>
             <van-button
@@ -87,6 +86,5 @@ onMounted(load)
         </div>
       </article>
     </div>
-    <p v-if="!loading && filtered.length" class="list-end">已经看到全部好物了</p>
   </section>
 </template>

@@ -129,6 +129,19 @@ class TransactionLifecycleTest extends ApiTestBase {
     }
 
     @Test
+    void consecutiveExpiryChecksReleaseStockOnlyOnce() {
+        var order = pending(3);
+        var payment = payments.create(order.id(), order.customer());
+        jdbc.update("UPDATE sales_order SET pay_deadline=TIMESTAMPADD(MINUTE,-1,CURRENT_TIMESTAMP) WHERE id=?",
+                order.id());
+        orders.expire(order.id());
+        orders.expire(order.id());
+        assertEquals("CLOSED_UNPAID", orders.find(order.id()).status());
+        assertEquals(3, catalog.get(order.productId(), true).available());
+        assertThrows(TradeFailure.class, () -> payments.simulate(payment.id(), order.customer(), true));
+    }
+
+    @Test
     void concurrentSimulatedPaymentsConfirmStockOnlyOnce() throws Exception {
         var o = pending(3);
         var p = payments.create(o.id(), o.customer());

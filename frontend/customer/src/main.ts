@@ -24,7 +24,6 @@ const router = createRouter({
       component: () => import('./pages/OrdersPage.vue'),
       meta: { requiresAuth: true },
     },
-    { path: '/account', component: () => import('./pages/AccountPage.vue') },
     { path: '/login', component: () => import('./pages/LoginPage.vue') },
   ],
 })

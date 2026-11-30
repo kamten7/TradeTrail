@@ -2,7 +2,6 @@ package com.tradetrail.api;
 
 import com.tradetrail.application.integration.TraceContext;
 import com.tradetrail.domain.TradeFailure;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.LoggerFactory;
@@ -14,6 +13,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 统一业务异常的响应结构，保留追踪号和允许的后续操作。
@@ -21,11 +21,16 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class ApiErrorHandler {
     @ExceptionHandler(TradeFailure.class)
-    public ResponseEntity<Map<String, Object>> trade(TradeFailure error, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> trade(TradeFailure error) {
         int status = error.code().equals("FORBIDDEN") ? 403
                 : error.code().endsWith("NOT_FOUND") ? 404 : error.code().startsWith("INVALID_") ? 400 : 409;
         return ResponseEntity.status(status)
                 .body(body(error.code(), error.getMessage(), error.currentStatus(), error.allowedActions()));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, Object>> notFound() {
+        return ResponseEntity.status(404).body(body("NOT_FOUND", "资源不存在", "", List.of()));
     }
 
     @ExceptionHandler({ MethodArgumentNotValidException.class, MissingRequestHeaderException.class,

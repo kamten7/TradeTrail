@@ -33,4 +33,12 @@ npm --prefix frontend exec -- playwright install chromium
 npm --prefix frontend run test:e2e
 ```
 
-MySQL 集成测试通过 Testcontainers 启动临时数据库。Playwright 默认使用打包后的 JAR 和临时 H2 数据库。项目的范围、开发阶段和验收状态见 [实施计划](docs/Plan.md)。
+MySQL 集成测试通过 Testcontainers 启动临时数据库。Playwright 默认使用打包后的 JAR 和临时 H2 数据库。
+
+## 课程文档
+
+- [实施阶段与验收记录](docs/Plan.md)
+- [选题、功能需求与用例](docs/requirements.md)
+- [单体架构、订单状态与数据库](docs/design.md)
+- [测试方案与需求覆盖](docs/testing.md)
+- [部署说明与演示顺序](docs/deployment.md)

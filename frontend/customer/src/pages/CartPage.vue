@@ -89,7 +89,6 @@ onMounted(load)
     <div class="section-title">
       <div>
         <h1>我的购物车</h1>
-        <p>选好心意，准备带回家。</p>
       </div>
       <van-button size="small" plain @click="load" :loading="loading">刷新</van-button>
     </div>

@@ -19,8 +19,7 @@ a {
   margin: 8vh auto;
   padding: 1rem;
 }
-.login-card,
-.metric {
+.login-card {
   padding: 1rem;
   border: 1px solid #dce5ea;
   border-radius: 0.65rem;
@@ -81,12 +80,13 @@ a {
 .price {
   font-weight: 700;
 }
-.muted,
-.metric-note,
 .cell-sub,
 .toolbar-count {
   color: #536471;
   font-size: 0.9rem;
+}
+.cell-sub {
+  overflow-wrap: anywhere;
 }
 .table-pagination {
   margin-top: 0.9rem;
@@ -99,7 +99,4 @@ a {
 .table-card .el-select,
 .table-card .el-input {
   max-width: 14rem;
-}
-.detail-line + .detail-line {
-  border-top: 1px solid #e5ebef;
 }

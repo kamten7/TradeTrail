@@ -12,8 +12,6 @@ const busy = ref(false)
 const search = ref('')
 const status = ref('')
 const page = ref(1)
-const selected = ref<Order>()
-const visible = ref(false)
 const filtered = computed(() =>
   orders.value.filter(
     (o) =>
@@ -44,19 +42,14 @@ async function ship(o: Order) {
   }
   busy.value = true
   try {
-    const result = await api<Order>('/admin/orders/' + o.id + '/shipments', 'POST')
+    await api('/admin/orders/' + o.id + '/shipments', 'POST')
     ElMessage.success('已发货，运单已生成')
-    if (selected.value?.id === o.id) selected.value = result
     await load()
   } catch (e) {
     ElMessage.error((e as Error).message)
   } finally {
     busy.value = false
   }
-}
-function detail(o: Order) {
-  selected.value = o
-  visible.value = true
 }
 onMounted(load)
 </script>
@@ -107,8 +100,15 @@ onMounted(load)
         </el-table-column>
         <el-table-column label="订单商品" min-width="200">
           <template #default="{ row }">
-            {{ row.items[0]?.productName }}
-            <div class="cell-sub">{{ row.items.length }} 种商品</div>
+            <div v-for="item in row.items" :key="item.productId">
+              {{ item.productName }} × {{ item.quantity }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="收货信息" min-width="240">
+          <template #default="{ row }">
+            {{ row.address }}
+            <div v-if="row.trackingNo" class="cell-sub">{{ row.trackingNo }}</div>
           </template>
         </el-table-column>
         <el-table-column label="金额" width="120" align="right">
@@ -143,7 +143,6 @@ onMounted(load)
             >
               发货
             </el-button>
-            <el-button link @click="detail(row)">查看详情</el-button>
           </template>
         </el-table-column>
         <template #empty><el-empty description="暂时没有符合条件的订单" /></template>
@@ -158,32 +157,5 @@ onMounted(load)
         />
       </div>
     </el-card>
-    <el-dialog v-model="visible" title="订单详情" width="640px">
-      <template v-if="selected">
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="订单编号">#{{ selected.id }}</el-descriptions-item>
-          <el-descriptions-item label="客户">{{ selected.customer }}</el-descriptions-item>
-          <el-descriptions-item label="收货信息">{{ selected.address }}</el-descriptions-item>
-          <el-descriptions-item label="订单状态">{{ label(selected.status) }}</el-descriptions-item>
-          <el-descriptions-item label="运单号">
-            {{ selected.trackingNo || '尚未发货' }}
-          </el-descriptions-item>
-        </el-descriptions>
-        <div class="detail-line" v-for="i in selected.items" :key="i.productId">
-          <span>{{ i.productName }} × {{ i.quantity }}</span>
-          <strong>{{ money(i.unitPriceCents * i.quantity) }}</strong>
-        </div>
-        <div class="detail-line">
-          <span>订单金额</span>
-          <strong>{{ money(selected.totalCents) }}</strong>
-        </div>
-        <el-alert
-          v-if="selected.fulfillmentHold"
-          title="售后处理中，当前不能发货或确认完成。"
-          type="warning"
-          :closable="false"
-        />
-      </template>
-    </el-dialog>
   </section>
 </template>

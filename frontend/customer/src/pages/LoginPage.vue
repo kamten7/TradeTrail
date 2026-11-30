@@ -17,9 +17,7 @@ async function submit() {
   try {
     await auth.signIn(username.value, password.value)
     const redirect = String(route.query.redirect || '/products')
-    await router.replace(
-      ['/cart', '/orders', '/account'].includes(redirect) ? redirect : '/products',
-    )
+    await router.replace(['/cart', '/orders'].includes(redirect) ? redirect : '/products')
   } catch (e) {
     error.value = (e as Error).message
   } finally {
@@ -29,9 +27,7 @@ async function submit() {
 </script>
 <template>
   <section class="customer-login">
-    <div class="login-symbol"><van-icon name="shop-o" size="32" /></div>
     <h1>欢迎来到商迹</h1>
-    <p>登录后选购好物，随时查看订单旅程。</p>
     <div v-if="error" role="alert" class="error-panel">
       <p>{{ error }}</p>
     </div>

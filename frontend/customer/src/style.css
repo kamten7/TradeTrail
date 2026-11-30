@@ -21,7 +21,6 @@ p {
 .row,
 .shop-header,
 .shop-brand,
-.shop-account,
 .section-title,
 .product-bottom {
   display: flex;
@@ -57,7 +56,6 @@ p {
 .cart-item,
 .checkout-card,
 .customer-login,
-.account-card,
 .product-card,
 .error-panel {
   margin: 0.75rem 0;
@@ -117,8 +115,7 @@ p {
   min-width: 0;
   flex: 1;
 }
-.order-actions,
-.order-tabs {
+.order-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -130,8 +127,7 @@ p {
   padding: 0.75rem;
   background: #f2f5f7;
 }
-.customer-login,
-.account-card {
+.customer-login {
   max-width: 30rem;
   margin: 1rem auto;
 }
@@ -146,11 +142,5 @@ p {
 @media (max-width: 600px) {
   .cart-layout {
     grid-template-columns: 1fr;
-  }
-  .shop-header-note {
-    display: none;
-  }
-  .store-promises {
-    flex-wrap: wrap;
   }
 }
