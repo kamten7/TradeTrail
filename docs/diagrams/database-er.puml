@@ -1,0 +1,97 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+!pragma layout smetana
+left to right direction
+skinparam linetype polyline
+skinparam classBackgroundColor #EFF5FC
+hide circle
+hide empty methods
+entity product {
+  *id : BIGINT <<PK>>
+}
+entity stock {
+  *product_id : BIGINT <<PK>>
+  available / reserved / sold
+}
+entity cart_item {
+  *id : BIGINT <<PK>>
+  customer + product_id <<UQ>>
+}
+entity stock_adjustment {
+  *id : BIGINT <<PK>>
+  product_id
+}
+entity sales_order {
+  *id : BIGINT <<PK>>
+  customer + request_id <<UQ>>
+  status / version
+}
+entity order_item {
+  *order_id + product_id <<PK>>
+}
+entity inventory_reservation {
+  *order_id + product_id <<PK>>
+  state
+}
+entity stock_ledger {
+  *id : BIGINT <<PK>>
+  order_id + product_id + action <<UQ>>
+}
+entity order_status_log {
+  *id : BIGINT <<PK>>
+  order_id
+}
+entity payment_attempt {
+  *id : VARCHAR(64) <<PK>>
+  order_id <<UQ>>
+}
+entity refund_attempt {
+  *id : VARCHAR(64) <<PK>>
+  payment_id <<UQ>>
+  order_id / case_id
+}
+entity shipment {
+  *order_id : BIGINT <<PK>>
+  tracking_no <<UQ>>
+}
+entity tracking_event {
+  *event_id : VARCHAR(100) <<PK>>
+  tracking_no
+}
+entity after_sale_case {
+  *id : BIGINT <<PK>>
+  order_id <<UQ>>
+}
+entity after_sale_action {
+  *id : BIGINT <<PK>>
+  case_id
+}
+entity idempotency_record {
+  *command_key : VARCHAR(240) <<PK>>
+}
+product ||--|| stock
+product ||--o{ cart_item
+product ||--o{ stock_adjustment
+product ||--o{ order_item
+product ||--o{ inventory_reservation
+product ||--o{ stock_ledger
+sales_order ||--|{ order_item
+sales_order ||--|{ inventory_reservation
+sales_order ||--o{ stock_ledger
+sales_order ||--o{ order_status_log
+sales_order ||--o| payment_attempt
+payment_attempt ||--o| refund_attempt
+sales_order ||--o| shipment
+shipment ||--o{ tracking_event : tracking_no
+sales_order ||--o| after_sale_case
+after_sale_case ||--o{ after_sale_action
+after_sale_case |o..o| refund_attempt : case_id
+note bottom of idempotency_record
+  通过命令键关联请求
+  无物理外键
+end note
+@enduml
