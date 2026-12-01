@@ -1,0 +1,48 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+!pragma layout smetana
+left to right direction
+skinparam component {
+  BackgroundColor #EBF3FA
+  BorderColor #3A628A
+}
+skinparam package {
+  BackgroundColor #F5F8FC
+  BorderColor #B2C4D7
+}
+actor "顾客" as customer
+actor "商家管理员" as merchant
+actor "物流操作员" as operator
+package "浏览器界面" {
+  component "顾客商城\nVue 3 / Vant" as shop
+  component "商家管理台\nVue 3 / Element Plus" as admin
+  component "物流工作台\nHTML / JavaScript" as ops
+}
+package "一个 Spring Boot 进程" {
+  component "静态资源与页面入口" as pages
+  component "Security / CSRF\nTraceId / 幂等过滤器" as guard
+  component "角色 Controller" as api
+  component "应用服务\n订单 / 库存 / 付款 / 履约 / 售后" as service
+  component "领域状态与 Store 端口" as domain
+  component "MyBatis-Plus / Mapper" as persistence
+  component "待付款超时任务" as job
+}
+database "MySQL\n业务数据与审计" as db
+customer --> shop
+merchant --> admin
+operator --> ops
+shop --> guard
+admin --> guard
+ops --> guard
+guard --> pages : 页面请求
+guard --> api : API 请求
+api --> service
+job --> service
+service --> domain
+persistence ..> domain : 实现 Store
+persistence --> db : JDBC
+@enduml

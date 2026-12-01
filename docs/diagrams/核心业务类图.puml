@@ -1,0 +1,54 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+!pragma layout smetana
+left to right direction
+skinparam classBackgroundColor #F0F6FB
+hide empty members
+class CartService {
+  +checkout(...)
+}
+class OrderService {
+  +create(...)
+  +cancel(...)
+  +confirm(...)
+  +expire(...)
+}
+class InventoryService {
+  +reserve(...)
+  +confirm(...)
+  +release(...)
+  +restock(...)
+}
+class CatalogService {
+  +lockQuote(...)
+}
+class PaymentService {
+  +simulate(...)
+  +refundOrder(...)
+}
+class FulfillmentService {
+  +ship(...)
+  +receive(...)
+}
+class AfterSaleService {
+  +apply(...)
+  +decide(...)
+}
+enum OrderState
+interface OrderStore
+class MyBatisOrderStore
+CartService --> OrderService
+OrderService --> CatalogService
+OrderService --> InventoryService
+OrderService --> OrderState
+OrderService --> OrderStore
+MyBatisOrderStore ..|> OrderStore
+PaymentService --> OrderService
+FulfillmentService --> OrderService
+AfterSaleService --> OrderService
+AfterSaleService --> PaymentService
+@enduml
