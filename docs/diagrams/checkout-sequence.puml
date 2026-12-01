@@ -1,0 +1,35 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+autonumber
+actor "顾客" as buyer
+participant "安全与幂等过滤器" as guard
+participant "CartController / CartService" as cart
+participant "OrderService" as order
+participant "InventoryService" as inventory
+database "MySQL" as db
+buyer -> guard : POST /cart/checkout
+guard -> db : 按用户与 Idempotency-Key 获取命令记录
+alt 同请求已有成功响应
+  guard --> buyer : 回放原状态码与响应体
+else 首次提交
+  guard -> cart : 校验选中明细 / 数量
+  cart -> order : 创建订单
+  order -> db : 按商品编号获取报价锁并复核
+  order -> db : 写入订单与成交快照
+  order -> inventory : 按明细预留库存
+  inventory -> db : 条件更新库存、写预留与流水
+  alt 全部成功
+    order -> db : 写入订单状态日志
+    cart -> db : 移除结算成功的选中项
+    guard -> db : 保存成功响应并提交事务
+    guard --> buyer : 200 返回待付款订单
+  else 校验或库存失败
+    guard -> db : 回滚本次业务写入
+    guard --> buyer : 400 / 409 及业务提示
+  end
+end
+@enduml

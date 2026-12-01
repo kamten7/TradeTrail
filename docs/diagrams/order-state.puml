@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+!pragma layout smetana
+left to right direction
+skinparam state {
+  BackgroundColor #EBF3FA
+  BorderColor #3A628A
+}
+state "待付款" as pending
+state "待发货" as awaiting
+state "已发货" as shipped
+state "已完成" as completed
+state "未付款关闭" as unpaid
+state "退款关闭" as refunded
+[*] --> pending : 下单并预留
+pending --> awaiting : 付款 / 预留转已售
+pending --> unpaid : 取消或超时 / 释放预留
+awaiting --> shipped : 发货 [未冻结]
+shipped --> completed : 确认收货 [未冻结]
+awaiting --> refunded : 退款 / 回补库存
+shipped --> refunded : 退款
+note bottom of completed
+  模拟退款完成后
+  主状态保持已完成
+end note
+note bottom of shipped
+  物流节点改变轨迹和运单摘要
+  售后待审核暂停发货和收货
+end note
+@enduml
