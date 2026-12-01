@@ -1,0 +1,59 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+skinparam activity {
+  BackgroundColor #EBF3FA
+  BorderColor #3A628A
+  DiamondBackgroundColor #FFF0D7
+}
+|商家|
+start
+:新建商品并设置库存;
+:上架;
+|顾客|
+:加购、选择明细、填写收货信息;
+:提交结算;
+|系统|
+if (报价、上架状态与库存有效?) then (是)
+  :保存成交快照并预留库存;
+else (否)
+  :提示变更或缺货，整单回滚;
+  stop
+endif
+|顾客|
+if (选择付款且未过期?) then (付款)
+  :确认模拟支付;
+else (取消或超时)
+  |系统|
+  :关闭订单并释放预留;
+  stop
+endif
+|系统|
+:支付成功，预留转已售;
+|商家|
+:未冻结时发货;
+:取得运单号并交接;
+|物流|
+:按运单登记物流节点;
+|顾客|
+:查看轨迹并确认收货;
+if (需要售后?) then (是)
+  :填写原因并申请售后;
+  |商家|
+  :审核申请;
+  if (批准?) then (是)
+    |系统|
+    :模拟整单退款\n已完成订单保持原主状态;
+  else (拒绝)
+    |系统|
+    :记录拒绝理由并解除冻结;
+  endif
+else (否)
+  |顾客|
+  :完成交易;
+endif
+stop
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+!pragma layout smetana
+left to right direction
+skinparam rectangle {
+  BackgroundColor #EBF3FA
+  BorderColor #3A628A
+}
+skinparam package {
+  BackgroundColor #F5F8FC
+  BorderColor #B2C4D7
+}
+package "顾客商城 /customer" {
+  rectangle "登录页\n账号密码，登录后跳回来源页" as clogin
+  rectangle "商品列表\n搜索框，商品卡片直接加购\n无独立详情页" as clist
+  rectangle "购物车\n勾选、数量、服务端报价\n填写收货信息后结算" as ccart
+  rectangle "订单列表\n卡片即详情：明细、地址、合计\n操作按状态渲染，弹窗确认\n付款/取消/收货/轨迹/售后" as corders
+}
+package "商家管理台 /merchant" {
+  rectangle "登录卡片\n未登录时占据主区" as mlogin
+  rectangle "商品与库存\n表格含未上架商品，新建/编辑、上下架\n库存调整对话框（增量 + 原因必填）" as mprod
+  rectangle "订单履约\n全量订单表，按状态筛选\n发货确认后展示运单号" as morder
+  rectangle "售后管理\n工单分页列表\n审核对话框（批准/拒绝 + 理由必填）" as mafter
+}
+package "物流工作台 /logistics" {
+  rectangle "登记单页\n登录与登记同一页\n运单号、状态下拉、地点\n提交后回显保存结果" as ops
+}
+clogin --> clist : 登录成功
+clist --> ccart : 加购 / 底部页签
+clist --> corders : 底部页签
+ccart --> corders : 结算成功
+mlogin --> mprod : 登录成功
+mprod --> morder : 侧边导航
+morder --> mafter : 侧边导航
+@enduml

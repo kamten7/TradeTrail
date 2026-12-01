@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor #18283A
+skinparam ArrowColor #496078
+!pragma layout smetana
+left to right direction
+skinparam usecaseBackgroundColor #EBF3FA
+actor "顾客" as customer
+actor "商家管理员" as merchant
+actor "物流操作员" as operator
+rectangle "TradeTrail" {
+  usecase "商品浏览与购物车" as browse
+  usecase "结算与模拟付款" as checkout
+  usecase "查物流与确认收货" as receive
+  usecase "申请售后" as apply
+  usecase "商品与库存管理" as catalog
+  usecase "订单发货" as ship
+  usecase "审核售后" as review
+  usecase "登记运单节点" as tracking
+}
+customer --> browse
+customer --> checkout
+customer --> receive
+customer --> apply
+merchant --> catalog
+merchant --> ship
+merchant --> review
+operator --> tracking
+@enduml
