@@ -19,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class FulfillmentService {
+    public record ShipmentDetail(Shipment shipment, List<Tracking> timeline) {
+    }
+
     private final OrderService orders;
     private final TrackingStore tracking;
     private final ShipmentStore shipments;
@@ -47,6 +50,12 @@ public class FulfillmentService {
     public List<Tracking> timeline(long id, String customer) {
         orders.get(id, customer);
         return shipments.byOrder(id).map(s -> tracking.byTrackingNo(s.trackingNo())).orElse(List.of());
+    }
+
+    public ShipmentDetail shipmentDetail(long id) {
+        return shipments.byOrder(id)
+                .map(s -> new ShipmentDetail(s, tracking.byTrackingNo(s.trackingNo())))
+                .orElseGet(() -> new ShipmentDetail(null, List.of()));
     }
 
     public Optional<Shipment> shipment(long id, String customer) {

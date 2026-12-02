@@ -27,6 +27,12 @@ public class OrderAdminController {
         return orders.listAll();
     }
 
+    @GetMapping("/admin/orders/{id}/shipment")
+    public FulfillmentService.ShipmentDetail shipment(@PathVariable long id) {
+        orders.find(id);
+        return fulfillment.shipmentDetail(id);
+    }
+
     @PostMapping("/admin/orders/{id}/shipments")
     public Order ship(@PathVariable long id) {
         return fulfillment.ship(id);
