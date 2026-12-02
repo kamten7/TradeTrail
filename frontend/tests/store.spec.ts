@@ -2,21 +2,30 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
-const baseUrl = process.env.COURSE_URL || 'http://localhost:8080'
-const merchantUrl = baseUrl + '/merchant/'
-const customerUrl = baseUrl + '/customer/'
+const baseUrl = process.env.COURSE_URL || 'http://127.0.0.1:8080'
+const splitHost =
+  process.env.TRADETRAIL_SPLIT_TEST_HOST ?? (process.env.COURSE_URL ? undefined : '127.0.0.1')
+const splitUrl = (port: number) => 'http://' + splitHost + ':' + port
+const merchantUrl = splitHost ? splitUrl(5174) + '/' : baseUrl + '/merchant/'
+const customerUrl = splitHost ? splitUrl(5173) + '/' : baseUrl + '/customer/'
+const logisticsUrl = splitHost ? splitUrl(5175) + '/' : baseUrl + '/logistics/'
+const merchantApi = splitHost ? splitUrl(5174) + '/api/merchant' : baseUrl
+const logisticsApi = splitHost ? splitUrl(5175) + '/api/logistics' : baseUrl
 
 test('three roles complete checkout, delivery and refund', async ({ browser }) => {
   const merchantContext = await browser.newContext()
-  const customerContext = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-  })
-  const logisticsContext = await browser.newContext()
+  const customerContext = splitHost
+    ? merchantContext
+    : await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      })
+  const logisticsContext = splitHost ? merchantContext : await browser.newContext()
   const logistics = await logisticsContext.newPage()
   const merchant = await merchantContext.newPage()
   const customer = await customerContext.newPage()
+  await customer.setViewportSize({ width: 390, height: 844 })
   const errors: string[] = []
   merchant.on('pageerror', (e) => errors.push(e.message))
   customer.on('pageerror', (e) => errors.push(e.message))
@@ -96,7 +105,7 @@ test('three roles complete checkout, delivery and refund', async ({ browser }) =
   const shipmentDialog = merchant.getByRole('dialog', { name: '物流详情' })
   await expect(shipmentDialog).toContainText(trackingNo)
   await expect(shipmentDialog).toContainText('等待揽收')
-  await logistics.goto(baseUrl + '/logistics/')
+  await logistics.goto(logisticsUrl)
   await logistics.getByLabel('账号').fill('logistics')
   await logistics.getByLabel('密码').fill('logistics123')
   await logistics.getByRole('button', { name: '登录物流工作台' }).click()
@@ -146,9 +155,27 @@ test('three roles complete checkout, delivery and refund', async ({ browser }) =
     () => document.documentElement.scrollWidth > window.innerWidth,
   )
   expect(overflow).toBe(false)
-  await logisticsContext.close()
+  if (splitHost) {
+    const checkSession = async (port: number, role: string, user = role) => {
+      const response = await merchantContext.request.get(
+        splitUrl(port) + '/api/' + role + '/session',
+      )
+      await expect(response).toBeOK()
+      expect((await response.json()).user).toBe(user)
+    }
+    await checkSession(5173, 'customer')
+    await checkSession(5174, 'merchant')
+    await checkSession(5175, 'logistics')
+    await logistics.getByRole('button', { name: '退出登录' }).click()
+    await expect(logistics.getByRole('button', { name: '登录物流工作台' })).toBeVisible()
+    await checkSession(5175, 'logistics', '')
+    await checkSession(5173, 'customer')
+    await checkSession(5174, 'merchant')
+  } else {
+    await logisticsContext.close()
+    await customerContext.close()
+  }
   await merchantContext.close()
-  await customerContext.close()
 })
 
 async function loginForApi(request: APIRequestContext, username: string, password: string) {
@@ -185,12 +212,13 @@ test('logistics ships paid orders and retries expired CSRF with the original req
   })
   await expect(orderResponse).toBeOK()
   const { id: orderNo } = await orderResponse.json()
-  const path = baseUrl + '/logistics/orders/' + orderNo
-  expect((await customer.request.get(path)).status()).toBe(403)
-  expect((await merchant.request.get(path)).status()).toBe(403)
+  const backendOrderPath = baseUrl + '/logistics/orders/' + orderNo
+  const path = logisticsApi + '/logistics/orders/' + orderNo
+  expect((await customer.request.get(backendOrderPath)).status()).toBe(403)
+  expect((await merchant.request.get(backendOrderPath)).status()).toBe(403)
 
   await logistics.setViewportSize({ width: 390, height: 844 })
-  await logistics.goto(baseUrl + '/logistics/')
+  await logistics.goto(logisticsUrl)
   await logistics.getByLabel('账号').fill('logistics')
   await logistics.getByLabel('密码').fill('logistics123')
   await logistics.getByRole('button', { name: '登录物流工作台' }).click()
@@ -199,7 +227,7 @@ test('logistics ships paid orders and retries expired CSRF with the original req
   await logistics.getByRole('button', { name: '查询订单' }).click()
   await expect(logistics.locator('#detail-status')).toHaveText('待支付')
   await expect(logistics.getByRole('button', { name: '执行发货' })).toBeHidden()
-  const { csrfToken } = await (await logistics.request.get(baseUrl + '/session')).json()
+  const { csrfToken } = await (await logistics.request.get(logisticsApi + '/session')).json()
   const rejectedShip = await logistics.request.post(path + '/shipments', {
     headers: { 'X-XSRF-TOKEN': csrfToken, 'Idempotency-Key': randomUUID() },
   })
@@ -276,9 +304,9 @@ test('merchant returns to sign-in when another role takes over its browser sessi
   await page.getByRole('link', { name: '售后管理', exact: true }).click()
   await expect(page.getByRole('heading', { name: '售后管理' })).toBeVisible()
 
-  const sessionResponse = await page.request.get(baseUrl + '/session')
+  const sessionResponse = await page.request.get(merchantApi + '/session')
   const { csrfToken } = await sessionResponse.json()
-  const switched = await page.request.post(baseUrl + '/login', {
+  const switched = await page.request.post(merchantApi + '/login', {
     headers: { 'X-XSRF-TOKEN': csrfToken },
     form: { username: 'customer', password: 'customer123' },
   })
@@ -300,7 +328,7 @@ test('merchant returns to sign-in when another role takes over its browser sessi
   await expect(page.getByRole('heading', { name: '售后管理' })).toBeVisible()
   await expect(page.getByRole('button', { name: '重新加载' })).toHaveCount(0)
 
-  const missingToken = await page.request.post(baseUrl + '/session/logout')
+  const missingToken = await page.request.post(merchantApi + '/session/logout')
   expect(missingToken.status()).toBe(403)
   expect((await missingToken.json()).code).toBe('CSRF_INVALID')
 })
