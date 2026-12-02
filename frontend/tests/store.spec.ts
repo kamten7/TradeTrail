@@ -98,6 +98,23 @@ test('three roles complete checkout, delivery and refund', async ({ browser }) =
   const orderRow = merchant.getByRole('row').filter({ hasText: productName })
   const orderNo = (await orderRow.getByText(/^订单号 /).innerText()).replace('订单号 ', '')
   await merchant.getByRole('textbox', { name: '搜索订单' }).fill(orderNo)
+  const shipmentStatus = orderRow.getByText('待发货', { exact: true })
+  for (const width of [1280, 1440, 1680]) {
+    await merchant.setViewportSize({ width, height: 880 })
+    await expect(orderRow.getByText('订单号 ' + orderNo)).toBeInViewport({ ratio: 1 })
+    await expect(shipmentStatus).toBeInViewport({ ratio: 1 })
+    await expect
+      .poll(() =>
+        shipmentStatus.evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect()
+          return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        }),
+      )
+      .toBe(true)
+    await expect(orderRow.getByRole('button', { name: '发货', exact: true })).toBeInViewport({
+      ratio: 1,
+    })
+  }
   await orderRow.getByRole('button', { name: '发货', exact: true }).click()
   await merchant.getByRole('button', { name: '确认发货' }).click()
   await expect(orderRow.getByText('已发货', { exact: true })).toBeVisible()
@@ -405,6 +422,52 @@ test('network failure is recoverable and does not expose Failed to fetch', async
   await page.unroute('**/session')
   await page.getByRole('button', { name: '重新检查连接' }).click()
   await expect(page.getByText('暂时无法连接商城服务，请确认服务已启动后重试。')).toHaveCount(0)
+})
+
+test('checkout address stays below every quoted item on narrow and desktop screens', async ({
+  page,
+}) => {
+  let count = 1
+  await page.route('**/session', (route) =>
+    route.fulfill({
+      json: { user: 'customer', roles: ['ROLE_CUSTOMER'], csrfToken: 'test-token' },
+    }),
+  )
+  await page.route('**/products', (route) => route.fulfill({ json: [] }))
+  await page.route('**/cart/items', (route) =>
+    route.fulfill({
+      json: Array.from({ length: count }, (_, index) => ({
+        id: index + 1,
+        productId: index + 1,
+        quantity: 1,
+        selected: true,
+      })),
+    }),
+  )
+  await page.route('**/cart/quote', (route) =>
+    route.fulfill({
+      json: Array.from({ length: count }, (_, index) => ({
+        productId: index + 1,
+        productName: '结算复测商品 ' + (index + 1),
+        quantity: 1,
+        unitPriceCents: 1200,
+        subtotalCents: 1200,
+        available: true,
+      })),
+    }),
+  )
+  await page.goto(customerUrl + '#/cart')
+  for (const width of [375, 960]) {
+    await page.setViewportSize({ width, height: 812 })
+    for (count = 1; count <= 8; count += 1) {
+      await page.reload()
+      const lines = page.locator('.checkout-line')
+      await expect(lines).toHaveCount(count)
+      const address = await page.locator('.checkout-address').boundingBox()
+      const lastLine = await lines.last().boundingBox()
+      expect(address!.y - (lastLine!.y + lastLine!.height)).toBeGreaterThanOrEqual(8)
+    }
+  }
 })
 
 test('customer login page fits a narrow viewport', async ({ page }) => {

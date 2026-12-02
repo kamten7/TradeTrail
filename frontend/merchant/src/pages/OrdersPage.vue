@@ -122,36 +122,13 @@ onMounted(load)
         <span class="toolbar-count">共 {{ filtered.length }} 笔订单</span>
       </div>
       <el-table v-loading="loading" :data="rows" stripe>
-        <el-table-column label="订单 / 客户" min-width="180">
+        <el-table-column label="订单 / 客户" min-width="140">
           <template #default="{ row }">
             <strong>订单号 {{ row.id }}</strong>
             <div class="cell-sub">{{ row.customer }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="订单商品" min-width="200">
-          <template #default="{ row }">
-            <div v-for="item in row.items" :key="item.productId">
-              {{ item.productName }} × {{ item.quantity }}
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="收货信息" min-width="240">
-          <template #default="{ row }">
-            {{ row.address }}
-          </template>
-        </el-table-column>
-        <el-table-column label="物流运单号" min-width="230">
-          <template #default="{ row }">
-            <span v-if="row.trackingNo" class="tracking-number">{{ row.trackingNo }}</span>
-            <span v-else class="cell-sub">未生成</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="金额" width="120" align="right">
-          <template #default="{ row }">
-            <span class="price">{{ money(row.totalCents) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" min-width="164">
+        <el-table-column label="状态" min-width="135">
           <template #default="{ row }">
             <el-tag
               :type="
@@ -167,7 +144,30 @@ onMounted(load)
             <div v-if="row.fulfillmentHold" class="cell-sub">售后已暂停履约</div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="160" fixed="right">
+        <el-table-column label="订单商品" min-width="175">
+          <template #default="{ row }">
+            <div v-for="item in row.items" :key="item.productId">
+              {{ item.productName }} × {{ item.quantity }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="收货信息" min-width="180">
+          <template #default="{ row }">
+            {{ row.address }}
+          </template>
+        </el-table-column>
+        <el-table-column label="物流运单号" min-width="190">
+          <template #default="{ row }">
+            <span v-if="row.trackingNo" class="tracking-number">{{ row.trackingNo }}</span>
+            <span v-else class="cell-sub">未生成</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="金额" min-width="100" align="right">
+          <template #default="{ row }">
+            <span class="price">{{ money(row.totalCents) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" min-width="108">
           <template #default="{ row }">
             <el-button
               type="primary"
