@@ -40,7 +40,8 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return List.of("GET", "HEAD", "OPTIONS").contains(request.getMethod())
                 || !(path.startsWith("/orders") || path.startsWith("/cart") || path.startsWith("/admin")
-                        || path.startsWith("/mock/checkout") || path.equals("/logistics/tracking"));
+                        || path.startsWith("/mock/checkout") || path.equals("/logistics/tracking")
+                        || path.startsWith("/logistics/orders/"));
     }
 
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)

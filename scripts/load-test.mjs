@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { performance } from 'node:perf_hooks'
 
-const url = new URL('/products', process.argv[2] || 'http://127.0.0.1:8080')
+const url = new URL('/products', process.argv[2] || 'http://localhost:8080')
 const concurrentUsers = 50
 const rounds = 5
 const durations = []

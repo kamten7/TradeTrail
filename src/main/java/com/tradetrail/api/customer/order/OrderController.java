@@ -45,6 +45,9 @@ public class OrderController {
         }
     }
 
+    public record OrderPage(List<Order> items, boolean hasNext) {
+    }
+
     @PostMapping("/orders")
     public ResponseEntity<Order> create(@Valid @RequestBody CreateOrder request,
             @RequestHeader("Idempotency-Key") String key, Principal principal) {
@@ -57,6 +60,14 @@ public class OrderController {
     public List<Order> list(Principal principal, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return PageSlice.of(orders.list(principal.getName()), page, size);
+    }
+
+    @GetMapping(value = "/orders", params = "pagination=metadata")
+    public OrderPage page(Principal principal, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        var all = orders.list(principal.getName());
+        var items = PageSlice.of(all, page, size);
+        return new OrderPage(items, (page + 1L) * size < all.size());
     }
 
     @GetMapping("/orders/{id}")

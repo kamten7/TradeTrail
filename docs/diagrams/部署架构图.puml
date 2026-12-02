@@ -16,15 +16,15 @@ node "评审或开发电脑" as host {
     artifact "mysql_data 数据卷" as volume
   }
 }
-browser --> jar : HTTP :8080
-jar --> mysql : JDBC :3311
+browser --> jar : HTTP localhost:8080
+jar --> mysql : JDBC localhost:3311
 mysql -- volume : /var/lib/mysql
 note bottom of jar
   顾客端与商家端先构建 dist
   Maven 将页面资源一并放入 JAR
 end note
 note bottom of mysql
-  宿主机映射 127.0.0.1:3311
+  宿主机访问 localhost:3311
   演示库 tradetrail_course
 end note
 @enduml

@@ -425,7 +425,7 @@ Idempotency-Key: <本次结算唯一键>
 | --- | --- |
 | 应用 | Maven 单模块，Java 21，Spring Boot 3.5.x，单 JAR 部署，默认端口 8080 |
 | 数据库 | MySQL 8.4，容器化编排，命名卷持久化，Flyway 启动迁移 |
-| 本地开发 | 可退化为 H2 文件库跑通链路；事务、索引与并发结论以 MySQL 验证为准 |
+| 本地开发 | Compose 启动 MySQL 8.4，应用默认连接 `localhost:3311` |
 
 ### 8.3 核心业务构件
 

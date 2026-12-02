@@ -42,6 +42,14 @@ export type AfterSale = {
   restocked: boolean
 }
 export type Tracking = { eventId: string; status: string; location: string; occurredAt: string }
+export type ShipmentDetail = {
+  shipment: {
+    trackingNo: string
+    status: string
+    lastOccurredAt: string | null
+  } | null
+  timeline: Tracking[]
+}
 export const money = (cents: number) => '¥' + (cents / 100).toFixed(2)
 export const localTime = (utc: string) =>
   new Date(utc.endsWith('Z') ? utc : utc + 'Z').toLocaleString('zh-CN', { hour12: false })

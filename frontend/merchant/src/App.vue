@@ -8,6 +8,7 @@ const form = ref({ username: 'merchant', password: '' })
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
 const loginError = ref('')
+let syncingSession = false
 const rules = {
   username: [{ required: true, message: '请输入店家账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
@@ -45,11 +46,27 @@ function expired() {
   loginError.value = '登录已过期，请重新登录。'
 }
 
+async function syncSession() {
+  if (!auth.user || syncingSession) return
+  syncingSession = true
+  try {
+    await auth.refresh(false)
+  } finally {
+    syncingSession = false
+  }
+}
+
 onMounted(() => {
   void auth.refresh()
   window.addEventListener('tradetrail:unauthenticated', expired)
+  window.addEventListener('tradetrail:access-denied', syncSession)
+  window.addEventListener('focus', syncSession)
 })
-onUnmounted(() => window.removeEventListener('tradetrail:unauthenticated', expired))
+onUnmounted(() => {
+  window.removeEventListener('tradetrail:unauthenticated', expired)
+  window.removeEventListener('tradetrail:access-denied', syncSession)
+  window.removeEventListener('focus', syncSession)
+})
 </script>
 <template>
   <div v-if="auth.checking" class="boot-screen">
@@ -84,7 +101,7 @@ onUnmounted(() => window.removeEventListener('tradetrail:unauthenticated', expir
           登录工作台
         </el-button>
       </el-form>
-      <el-button v-if="auth.error" text @click="auth.refresh">重新检查连接</el-button>
+      <el-button v-if="auth.error" text @click="auth.refresh()">重新检查连接</el-button>
     </section>
   </main>
   <div v-else class="admin-shell">

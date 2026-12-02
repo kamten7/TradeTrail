@@ -1,4 +1,7 @@
 // 两端共用请求层统一处理会话、CSRF、幂等键和错误响应。
+import { sha256 } from '@noble/hashes/sha2.js'
+
+declare const __TRADETRAIL_API_PREFIX__: string
 export type Session = { user: string; roles: string[]; csrfToken: string }
 
 export class ApiError extends Error {
@@ -17,11 +20,13 @@ export class ApiError extends Error {
 let csrf = ''
 let user = ''
 const pending = new Map<string, Promise<unknown>>()
+const hex = (bytes: Uint8Array) =>
+  Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('')
 
 async function request(path: string, options: RequestInit = {}): Promise<Response> {
   let response: Response
   try {
-    response = await fetch((import.meta.env.DEV ? '/api' : '') + path, {
+    response = await fetch(__TRADETRAIL_API_PREFIX__ + path, {
       ...options,
       credentials: 'include',
       signal: AbortSignal.timeout(15000),
@@ -92,11 +97,12 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     let storageKey = ''
     let key = ''
     if (method !== 'GET') {
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity))
-      storageKey =
-        'tradetrail:pending:' +
-        Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')
-      key = sessionStorage.getItem(storageKey) || crypto.randomUUID()
+      const bytes = new TextEncoder().encode(identity)
+      const hash = crypto.subtle
+        ? new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+        : sha256(bytes)
+      storageKey = 'tradetrail:pending:' + hex(hash)
+      key = sessionStorage.getItem(storageKey) || hex(crypto.getRandomValues(new Uint8Array(16)))
       sessionStorage.setItem(storageKey, key)
     }
     try {
@@ -123,6 +129,11 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
         sessionStorage.removeItem(storageKey)
       if (error instanceof ApiError && error.code === 'UNAUTHENTICATED')
         window.dispatchEvent(new Event('tradetrail:unauthenticated'))
+      if (
+        error instanceof ApiError &&
+        (error.code === 'FORBIDDEN' || error.code === 'CSRF_INVALID')
+      )
+        window.dispatchEvent(new Event('tradetrail:access-denied'))
       throw error
     }
   }
