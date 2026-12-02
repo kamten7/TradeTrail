@@ -20,6 +20,18 @@ npm ci --prefix frontend/merchant
 | 后端 | `mvn spring-boot:run` | 8080 |
 | 三端前端 | `npm --prefix frontend run dev` | 5173、5174、5175 |
 
+也可以直接运行一键脚本，它会拉起 MySQL、后端和三端前端，并自动跳过已经在运行的进程：
+
+```powershell
+scripts\start-local.bat
+```
+
+对应的停止脚本只关闭本项目的进程，不会影响 Docker Desktop：
+
+```powershell
+scripts\stop-local.bat
+```
+
 | 入口 | 地址 | 本机演示账号 |
 | --- | --- | --- |
 | 顾客商城 | http://127.0.0.1:5173/ | `customer` / `customer123` |

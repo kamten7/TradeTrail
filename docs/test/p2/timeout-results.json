@@ -1,0 +1,53 @@
+[
+  {
+    "title": "超时关单-01 下单后进入待付款",
+    "status": "PASS",
+    "expected": "HTTP 201 且状态 PENDING_PAYMENT",
+    "actual": "HTTP 201，订单 #61 状态 PENDING_PAYMENT，付款截止 2026-12-02T15:20:28",
+    "evidence": "资金占用：可售 7→5，预留 0→2"
+  },
+  {
+    "title": "超时关单-02 时限内不被误关",
+    "status": "PASS",
+    "expected": "第 30 秒仍为 PENDING_PAYMENT",
+    "actual": "第 30 秒状态 PENDING_PAYMENT"
+  },
+  {
+    "title": "超时关单-03 超过付款时限自动关单",
+    "status": "PASS",
+    "expected": "状态 CLOSED_UNPAID",
+    "actual": "第 75 秒状态 CLOSED_UNPAID",
+    "evidence": "状态日志：∅→PENDING_PAYMENT:PLACE_ORDER，PENDING_PAYMENT→CLOSED_UNPAID:PAY_TIMEOUT"
+  },
+  {
+    "title": "超时关单-04 关单后库存回池",
+    "status": "PASS",
+    "expected": "可售回到 7、预留回到 0",
+    "actual": "可售 7、预留 0、已售 0",
+    "evidence": "预留记录状态 RELEASED"
+  },
+  {
+    "title": "超时关单-05 关单写入 PAY_TIMEOUT 审计",
+    "status": "PASS",
+    "expected": "状态日志出现 PAY_TIMEOUT",
+    "actual": "∅→PENDING_PAYMENT:PLACE_ORDER，PENDING_PAYMENT→CLOSED_UNPAID:PAY_TIMEOUT"
+  },
+  {
+    "title": "超时关单-06 关单后不可支付",
+    "status": "PASS",
+    "expected": "HTTP 409",
+    "actual": "HTTP 409 ORDER_TRANSITION_DENIED，当前 CLOSED_UNPAID"
+  },
+  {
+    "title": "超时关单-07 关单后再次取消幂等",
+    "status": "PASS",
+    "expected": "200 且状态 CLOSED_UNPAID",
+    "actual": "HTTP 200 CLOSED_UNPAID"
+  },
+  {
+    "title": "超时关单-08 截止前付款成功",
+    "status": "PASS",
+    "expected": "第 55 秒付款成功且状态 AWAITING_SHIPMENT",
+    "actual": "HTTP 200，支付 SUCCEEDED，订单 AWAITING_SHIPMENT"
+  }
+]
