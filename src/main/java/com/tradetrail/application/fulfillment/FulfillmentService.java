@@ -87,12 +87,12 @@ public class FulfillmentService {
         orders.lock(id);
         var shipment = shipments.byOrder(id)
                 .orElseThrow(() -> new TradeFailure("SHIPMENT_NOT_READY", "请先为订单发货"));
-        if (!allowedTrackingStatuses(shipment).contains(status)) {
-            throw new TradeFailure("TRACKING_TRANSITION_DENIED", "当前运单状态不允许登记此节点，请刷新物流状态");
-        }
         var event = new Tracking(UUID.randomUUID().toString(), shipment.trackingNo(), status, location.strip(),
                 LocalDateTime.now(Clock.systemUTC()));
         validateTracking(event);
+        if (!allowedTrackingStatuses(shipment).contains(status)) {
+            throw new TradeFailure("TRACKING_TRANSITION_DENIED", "当前运单状态不允许登记此节点，请刷新物流状态");
+        }
         applyTracking(event, shipment);
         return event;
     }

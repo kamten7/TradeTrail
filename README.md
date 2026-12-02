@@ -20,13 +20,13 @@ npm ci --prefix frontend/merchant
 | 后端 | `mvn spring-boot:run` | 8080 |
 | 三端前端 | `npm --prefix frontend run dev` | 5173、5174、5175 |
 
-也可以直接运行一键脚本，它会拉起 MySQL、后端和三端前端，并自动跳过已经在运行的进程：
+Windows 上安装依赖后，也可以用一键脚本按默认端口启动。脚本从 `PATH` 查找 Maven、npm 和 Docker，日志写入 `target/local-run`。自定义端口时使用上面的分开启动命令。
 
 ```powershell
 scripts\start-local.bat
 ```
 
-对应的停止脚本只关闭本项目的进程，不会影响 Docker Desktop：
+对应的停止脚本关闭一键启动脚本登记的后端和前端。MySQL 会继续运行。
 
 ```powershell
 scripts\stop-local.bat

@@ -343,6 +343,17 @@ test('logistics ships paid orders and retries expired CSRF with the original req
   })
   await expect(retryShip).toBeOK()
   expect((await retryShip.json()).trackingNo).toBe(trackingNo)
+  for (const [status, expectedStatus, code] of [
+    ['FLYING', 400, 'INVALID_TRACKING_EVENT'],
+    ['RESUMED', 409, 'TRACKING_TRANSITION_DENIED'],
+  ] as const) {
+    const rejected = await logistics.request.post(path + '/tracking', {
+      headers: { 'X-XSRF-TOKEN': csrfToken, 'Idempotency-Key': randomUUID() },
+      data: { status, location: '测试地点' },
+    })
+    expect(rejected.status()).toBe(expectedStatus)
+    expect((await rejected.json()).code).toBe(code)
+  }
   const history = await customer.request.get(baseUrl + '/orders/' + orderNo + '/history')
   expect(
     (await history.json()).filter(
