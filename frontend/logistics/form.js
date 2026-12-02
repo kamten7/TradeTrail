@@ -1,4 +1,12 @@
 const byId = (id) => document.getElementById(id)
+const apiPrefix = typeof __TRADETRAIL_API_PREFIX__ === 'undefined' ? '' : __TRADETRAIL_API_PREFIX__
+if (apiPrefix) {
+  for (const [role, port] of [['customer', '5173'], ['merchant', '5174']]) {
+    const url = new URL(window.location.origin)
+    url.port = port
+    byId(role + '-link').href = url.href
+  }
+}
 const login = byId('login')
 const logout = byId('logout')
 const lookup = byId('lookup')
@@ -41,7 +49,7 @@ function announce(message = '', failure = false) {
 async function request(path, options) {
   let response
   try {
-    response = await fetch(path, { cache: 'no-store', signal: AbortSignal.timeout(15000), ...options })
+    response = await fetch(apiPrefix + path, { cache: 'no-store', signal: AbortSignal.timeout(15000), ...options })
   } catch {
     throw new Error('连接服务失败，请稍后重试。')
   }
