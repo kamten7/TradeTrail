@@ -84,7 +84,7 @@ public class CartService {
         lock(customer);
         // 请求带已确认的明细；同键重试可在购物车清空后返回原订单。
         var current = cart.list(customer).stream().filter(CartItem::selected).toList();
-        var existing = orders.list(customer).stream().filter(o -> o.requestId().equals(key)).findFirst();
+        var existing = orders.findByRequest(customer, key);
         if (existing.isEmpty() && (lines == null || lines.size() != current.size()
                 || current.stream()
                         .anyMatch(i -> lines.stream()

@@ -192,6 +192,69 @@ async function loginForApi(request: APIRequestContext, username: string, passwor
   })
 }
 
+test('order creation replays the current order for both checkout entry points', async ({
+  browser,
+}) => {
+  const merchant = await browser.newContext()
+  const customer = await browser.newContext()
+  const merchantHeaders = await loginForApi(merchant.request, 'merchant', 'merchant123')
+  const customerHeaders = await loginForApi(customer.request, 'customer', 'customer123')
+  const createdProduct = await merchant.request.post(baseUrl + '/admin/products', {
+    headers: await merchantHeaders(),
+    data: { name: '幂等复测 ' + Date.now(), priceCents: 499, initialStock: 2, published: true },
+  })
+  await expect(createdProduct).toBeOK()
+  const { id: productId } = await createdProduct.json()
+  const data = {
+    address: '幂等复测地址',
+    items: [{ productId, quantity: 1, expectedPriceCents: 499 }],
+  }
+
+  for (const path of ['/orders', '/cart/checkout']) {
+    if (path === '/cart/checkout') {
+      await expect(
+        await customer.request.post(baseUrl + '/cart/items', {
+          headers: await customerHeaders(),
+          data: { productId, quantity: 1 },
+        }),
+      ).toBeOK()
+    }
+    const headers = await customerHeaders()
+    const created = await customer.request.post(baseUrl + path, { headers, data })
+    await expect(created).toBeOK()
+    const initial = await created.json()
+    expect(initial.status).toBe('PENDING_PAYMENT')
+    const orderPath = baseUrl + '/orders/' + initial.id
+    const payment = await customer.request.post(orderPath + '/payments', {
+      headers: await customerHeaders(),
+    })
+    await expect(payment).toBeOK()
+    const { id: paymentId } = await payment.json()
+    await expect(
+      await customer.request.post(baseUrl + '/mock/checkout/' + paymentId + '/complete', {
+        headers: await customerHeaders(),
+        data: { success: true },
+      }),
+    ).toBeOK()
+    await expect
+      .poll(async () => (await (await customer.request.get(orderPath)).json()).status)
+      .toBe('AWAITING_SHIPMENT')
+    const replay = await customer.request.post(baseUrl + path, { headers, data })
+    expect(replay.status()).toBe(path === '/orders' ? 201 : 200)
+    expect(replay.headers()['location']).toBe(created.headers()['location'])
+    const current = await (await customer.request.get(orderPath)).json()
+    expect(await replay.json()).toEqual(current)
+    const conflict = await customer.request.post(baseUrl + path, {
+      headers,
+      data: { ...data, address: '改动后的地址' },
+    })
+    expect(conflict.status()).toBe(409)
+    expect((await conflict.json()).code).toBe('IDEMPOTENCY_CONFLICT')
+  }
+  await merchant.close()
+  await customer.close()
+})
+
 test('logistics ships paid orders and retries expired CSRF with the original request key', async ({
   browser,
   page: logistics,

@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -88,6 +89,10 @@ public class OrderService {
         var o = find(id);
         owned(o, customer);
         return o;
+    }
+
+    public Optional<Order> findByRequest(String customer, String key) {
+        return orders.findByRequest(customer, key);
     }
 
     public Order find(long id) {

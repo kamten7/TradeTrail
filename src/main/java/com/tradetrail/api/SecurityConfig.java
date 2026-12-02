@@ -2,6 +2,7 @@ package com.tradetrail.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tradetrail.application.integration.CommandService;
+import com.tradetrail.application.order.OrderService;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +28,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 @Configuration
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, CommandService commands,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, CommandService commands, OrderService orders,
             PlatformTransactionManager transactions, ObjectMapper json) throws Exception {
         return http
                 .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
@@ -57,7 +58,7 @@ public class SecurityConfig {
                                     csrfFailure ? "请求安全校验已失效，请刷新页面后重试。" : "当前账号无权访问此功能。",
                                     "", List.of()));
                 }))
-                .addFilterAfter(new IdempotencyFilter(commands, transactions, json), AuthorizationFilter.class)
+                .addFilterAfter(new IdempotencyFilter(commands, orders, transactions, json), AuthorizationFilter.class)
                 .requestCache(cache -> cache.disable())
                 .formLogin(login -> login.successHandler((req, res, authentication) -> {
                     res.setStatus(200);
