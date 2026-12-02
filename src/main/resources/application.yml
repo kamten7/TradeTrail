@@ -3,6 +3,8 @@ server:
   address: 127.0.0.1
   port: 8080
 spring:
+  config:
+    import: optional:file:./config/application-local.yml
   datasource:
     url: ${TRADETRAIL_DB_URL:jdbc:mysql://localhost:3311/tradetrail_course?sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
     username: ${TRADETRAIL_DB_USER:tradetrail}

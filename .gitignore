@@ -8,6 +8,8 @@ frontend/customer/dist-android/
 .env
 .env.*
 !.env.example
+/config/application-local.yml
+/config/application-local.yaml
 .idea/
 .vscode/
 .workbuddy/

@@ -15,6 +15,9 @@ export function frontendConfig(role: Role, command: string, env: Record<string, 
     define: { __TRADETRAIL_API_PREFIX__: JSON.stringify(standalone ? prefix : '') },
     server: {
       host: env.TRADETRAIL_WEB_HOST || '127.0.0.1',
+      allowedHosts: env.TRADETRAIL_WEB_ALLOWED_HOSTS?.split(',')
+        .map((host) => host.trim())
+        .filter(Boolean),
       port: ports[role],
       strictPort: true,
       proxy: {
