@@ -129,8 +129,13 @@ public class OrderService {
 
     @Transactional
     public Order ship(long id, String tracking) {
+        return ship(id, tracking, "merchant");
+    }
+
+    @Transactional
+    public Order ship(long id, String tracking, String actor) {
         var o = lock(id);
-        change(o, Event.SHIPMENT_ACCEPTED, "merchant", tracking);
+        change(o, Event.SHIPMENT_ACCEPTED, actor, tracking);
         return find(id);
     }
 

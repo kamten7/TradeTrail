@@ -35,7 +35,7 @@ public class SecurityConfig {
                         auth -> auth.requestMatchers(HttpMethod.GET, "/products", "/products/*", "/session", "/", "/customer/**",
                                 "/merchant/**", "/logistics/", "/logistics/index.html", "/logistics/form.js", "/logistics/style.css")
                                 .permitAll()
-                                .requestMatchers("/logistics/tracking")
+                                .requestMatchers("/logistics/tracking", "/logistics/orders", "/logistics/orders/**")
                                 .hasRole("LOGISTICS_OPERATOR")
                                 .requestMatchers("/admin/**")
                                 .hasRole("MERCHANT_ADMIN")
