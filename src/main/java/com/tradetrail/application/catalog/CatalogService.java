@@ -26,12 +26,20 @@ public class CatalogService {
 
     @Transactional
     public Product create(String name, String description, long price, int qty) {
+        return create(name, description, price, qty, false);
+    }
+
+    @Transactional
+    public Product create(String name, String description, long price, int qty, boolean published) {
         validate(name, description, price);
         if (qty < 0) {
             throw new TradeFailure("INVALID_PRODUCT", "库存不能为负");
         }
         var product = store.create(name.strip(), description == null ? "" : description, price, qty);
         stock.initialize(product.id(), qty);
+        if (published) {
+            return publish(product.id());
+        }
         return get(product.id(), true);
     }
 

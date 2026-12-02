@@ -86,9 +86,17 @@ async function save() {
         description: form.description,
         priceCents: form.priceCents,
         initialStock: form.initialStock,
+        published: form.published,
       })
     visible.value = false
-    ElMessage.success(editing.value ? '商品已更新' : '商品已创建，可在列表中上架')
+    if (!editing.value) {
+      search.value = ''
+      status.value = ''
+      page.value = 1
+    }
+    ElMessage.success(
+      editing.value ? '商品已更新' : form.published ? '商品已上架' : '商品已保存为草稿',
+    )
     await load()
   } catch (e) {
     ElMessage.error((e as Error).message)
@@ -261,13 +269,20 @@ onMounted(load)
         <el-form-item v-if="!editing" label="初始库存" prop="initialStock">
           <el-input-number v-model="form.initialStock" :min="0" :precision="0" />
         </el-form-item>
-        <el-form-item v-if="editing" label="销售状态">
-          <el-switch v-model="form.published" active-text="上架销售" />
+        <el-form-item label="销售状态">
+          <el-switch
+            v-model="form.published"
+            aria-label="上架销售"
+            :active-text="editing ? '上架销售' : '创建后立即上架'"
+            :inactive-text="editing ? '暂不销售' : '保存为草稿'"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="save">保存商品</el-button>
+        <el-button type="primary" :loading="saving" @click="save">
+          {{ !editing && form.published ? '创建并上架' : '保存商品' }}
+        </el-button>
       </template>
     </el-dialog>
     <el-dialog v-model="stockVisible" title="调整库存" width="480px" :close-on-click-modal="false">

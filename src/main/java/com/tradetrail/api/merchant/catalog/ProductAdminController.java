@@ -39,7 +39,7 @@ public class ProductAdminController {
     }
 
     public record CreateProduct(@NotBlank String name, String description, @Min(1) long priceCents,
-            @Min(0) int initialStock) {
+            @Min(0) int initialStock, boolean published) {
     }
 
     public record StockAdjustment(int delta, @NotBlank String reason) {
@@ -53,7 +53,7 @@ public class ProductAdminController {
     @PostMapping("/admin/products")
     public ResponseEntity<Product> create(@Valid @RequestBody CreateProduct request) {
         Product product = catalog.create(request.name(), request.description(), request.priceCents(),
-                request.initialStock());
+                request.initialStock(), request.published());
         return ResponseEntity.created(URI.create("/products/" + product.id())).body(product);
     }
 
