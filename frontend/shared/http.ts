@@ -123,6 +123,11 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
         sessionStorage.removeItem(storageKey)
       if (error instanceof ApiError && error.code === 'UNAUTHENTICATED')
         window.dispatchEvent(new Event('tradetrail:unauthenticated'))
+      if (
+        error instanceof ApiError &&
+        (error.code === 'FORBIDDEN' || error.code === 'CSRF_INVALID')
+      )
+        window.dispatchEvent(new Event('tradetrail:access-denied'))
       throw error
     }
   }

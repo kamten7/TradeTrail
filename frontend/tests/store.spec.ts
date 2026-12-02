@@ -1,7 +1,7 @@
 // 从浏览器验证交易闭环及响应丢失后的幂等恢复。
 import { test, expect } from '@playwright/test'
 
-const baseUrl = process.env.COURSE_URL || 'http://127.0.0.1:18080'
+const baseUrl = process.env.COURSE_URL || 'http://localhost:8080'
 const merchantUrl = baseUrl + '/merchant/'
 const customerUrl = baseUrl + '/customer/'
 
@@ -134,6 +134,44 @@ test('three roles complete checkout, delivery and refund', async ({ browser }) =
   await logisticsContext.close()
   await merchantContext.close()
   await customerContext.close()
+})
+
+test('merchant returns to sign-in when another role takes over its browser session', async ({
+  page,
+}) => {
+  await page.goto(merchantUrl)
+  await page.getByLabel('登录密码').fill('merchant123')
+  await page.getByRole('button', { name: '登录工作台' }).click()
+  await page.getByRole('link', { name: '售后管理', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '售后管理' })).toBeVisible()
+
+  const sessionResponse = await page.request.get(baseUrl + '/session')
+  const { csrfToken } = await sessionResponse.json()
+  const switched = await page.request.post(baseUrl + '/login', {
+    headers: { 'X-XSRF-TOKEN': csrfToken },
+    form: { username: 'customer', password: 'customer123' },
+  })
+  expect(switched.ok()).toBe(true)
+
+  const denial = page.waitForResponse(
+    (response) =>
+      response.url().includes('/admin/after-sales?') && response.request().method() === 'GET',
+  )
+  await page.getByRole('button', { name: '刷新进度' }).click()
+  const response = await denial
+  expect(response.status()).toBe(403)
+  expect((await response.json()).code).toBe('FORBIDDEN')
+  await expect(page.getByRole('heading', { name: '欢迎回到商迹' })).toBeVisible()
+  await expect(page.getByText('当前浏览器登录的是其他角色，请使用商家账号登录。')).toBeVisible()
+
+  await page.getByLabel('登录密码').fill('merchant123')
+  await page.getByRole('button', { name: '登录工作台' }).click()
+  await expect(page.getByRole('heading', { name: '售后管理' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '重新加载' })).toHaveCount(0)
+
+  const missingToken = await page.request.post(baseUrl + '/session/logout')
+  expect(missingToken.status()).toBe(403)
+  expect((await missingToken.json()).code).toBe('CSRF_INVALID')
 })
 
 test('network failure is recoverable and does not expose Failed to fetch', async ({ page }) => {

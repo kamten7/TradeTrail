@@ -1,14 +1,15 @@
-# 商城默认使用 H2 文件库，交易连接使用 UTC 与读已提交隔离。
+# 默认连接 Docker Compose 中的 MySQL，交易使用 UTC 与读已提交隔离。
 server:
+  address: 127.0.0.1
   port: 8080
 spring:
   datasource:
-    url: jdbc:h2:file:./data/tradetrail-course;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE
-    username: sa
-    password:
+    url: ${TRADETRAIL_DB_URL:jdbc:mysql://localhost:3311/tradetrail_course?sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${TRADETRAIL_DB_USER:tradetrail}
+    password: ${TRADETRAIL_DB_PASSWORD:tradetrail}
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
-      connection-init-sql: SET TIME ZONE 'UTC'
+      connection-init-sql: SET time_zone = '+00:00'
   flyway:
     enabled: true
   jackson:
