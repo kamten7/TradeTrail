@@ -169,7 +169,7 @@ onMounted(() => void load())
     <template v-else>
       <article v-for="o in orders" :key="o.id" class="order-card">
         <div class="row order-header">
-          <strong>订单 #{{ o.id }}</strong>
+          <strong>订单号 {{ o.id }}</strong>
           <van-tag :type="color(o.status)" plain>{{ label(o.status) }}</van-tag>
         </div>
         <div v-for="i in o.items" :key="i.productId" class="order-item">
@@ -253,9 +253,9 @@ onMounted(() => void load())
         <h2>
           {{ popupMode === 'apply' ? '申请售后' : '物流轨迹' }}
         </h2>
-        <p class="muted">
-          订单 #{{ selected?.id }}
-          <span v-if="popupMode === 'tracking'">· {{ selected?.trackingNo }}</span>
+        <p class="muted">订单号 {{ selected?.id }}</p>
+        <p v-if="popupMode === 'tracking'" class="muted" style="overflow-wrap: anywhere">
+          物流运单号 {{ selected?.trackingNo }}
         </p>
         <template v-if="popupMode === 'tracking'">
           <van-loading v-if="trackingLoading" />

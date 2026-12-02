@@ -89,7 +89,7 @@ onMounted(load)
         <el-table-column label="售后 / 订单" width="160">
           <template #default="{ row }">
             <strong>售后 #{{ row.id }}</strong>
-            <div class="cell-sub">订单 #{{ row.orderId }}</div>
+            <div class="cell-sub">订单号 {{ row.orderId }}</div>
           </template>
         </el-table-column>
         <el-table-column label="申请内容" min-width="240">
@@ -135,7 +135,7 @@ onMounted(load)
       </div>
     </el-card>
     <el-dialog v-model="dialog" title="审核售后申请" width="520px" :close-on-click-modal="false">
-      <p class="dialog-note">订单 #{{ selected?.orderId }} · {{ selected?.reason }}</p>
+      <p class="dialog-note">订单号 {{ selected?.orderId }} · {{ selected?.reason }}</p>
       <el-form label-width="100px">
         <el-form-item label="审核结果">
           <el-select v-model="decision.approve">
