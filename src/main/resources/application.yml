@@ -14,6 +14,7 @@ spring:
       connection-init-sql: SET time_zone = '+00:00'
   flyway:
     enabled: true
+    baseline-version: 4
   jackson:
     serialization:
       write-dates-as-timestamps: false
