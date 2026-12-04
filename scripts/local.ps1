@@ -54,7 +54,23 @@ function Wait-ForService($service, $process) {
         if ($ready) { return }
         Start-Sleep -Seconds 1
     } while ((Get-Date) -lt $deadline)
-    throw "TradeTrail $($service.Name) did not become ready. See $runDirectory."
+    $outputLog = Join-Path $runDirectory ($service.Name + '.log')
+    $errorLog = Join-Path $runDirectory ($service.Name + '.err.log')
+    throw "TradeTrail $($service.Name) did not become ready. Check $outputLog and $errorLog."
+}
+
+function Assert-FrontendDependencies {
+    $installPrefixes = @('frontend', 'frontend/customer', 'frontend/merchant')
+    $packages = @('vite', 'vue', 'vue')
+    $missingCommands = for ($i = 0; $i -lt $installPrefixes.Count; $i++) {
+        $prefix = $installPrefixes[$i]
+        if (-not (Test-Path -LiteralPath "$prefix/node_modules/$($packages[$i])/package.json")) {
+            "npm ci --prefix $prefix"
+        }
+    }
+    if ($missingCommands) {
+        throw "Install the missing frontend dependencies from the project root first:`n$($missingCommands -join "`n")"
+    }
 }
 
 Push-Location -LiteralPath $projectRoot
@@ -72,6 +88,7 @@ try {
     }
 
     Get-Command docker.exe, mvn.cmd, npm.cmd -ErrorAction Stop | Out-Null
+    Assert-FrontendDependencies
     $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
     foreach ($service in $services) {
         if (Get-ManagedProcess $service) { continue }
