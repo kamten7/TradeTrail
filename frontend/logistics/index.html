@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商迹物流工作台</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./form.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-content">
+      <a class="brand" href="./">商迹物流</a>
+      <nav aria-label="其他入口">
+        <a id="merchant-link" href="/merchant/">商家管理台</a>
+        <a id="customer-link" href="/customer/">商迹商城</a>
+        <button id="logout" class="secondary" type="button" hidden>退出登录</button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>物流工作台</h1>
+    <p id="result" role="status" aria-live="polite" hidden></p>
+    <button id="retry-session" class="secondary" type="button" hidden>重试连接</button>
+    <form id="login" class="panel login" hidden>
+      <label>账号<input name="username" autocomplete="username" required></label>
+      <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
+      <button type="submit">登录物流工作台</button>
+    </form>
+    <div id="workspace" hidden>
+      <form id="lookup" class="panel lookup">
+        <label for="order-no">订单号</label>
+        <div class="lookup-controls">
+          <input id="order-no" name="orderNo" type="search" inputmode="numeric" maxlength="21"
+            placeholder="输入订单号，例如 20" autocomplete="off" required>
+          <button type="submit">查询订单</button>
+        </div>
+      </form>
+      <div class="work-grid">
+        <section id="order-detail" class="panel" aria-labelledby="detail-title" hidden>
+          <div class="section-heading">
+            <h2 id="detail-title" tabindex="-1">订单详情</h2>
+            <button id="refresh-order" type="button" class="secondary">刷新状态</button>
+          </div>
+          <dl class="order-meta">
+            <div><dt>订单号</dt><dd id="detail-number"></dd></div>
+            <div><dt>订单状态</dt><dd id="detail-status" class="badge"></dd></div>
+            <div><dt>物流状态</dt><dd id="shipment-status" class="badge"></dd></div>
+            <div class="wide"><dt>物流运单号</dt><dd id="tracking-number" class="number"></dd></div>
+            <div class="wide"><dt>收货信息</dt><dd id="address"></dd></div>
+          </dl>
+          <p id="hold-message" class="notice" hidden></p>
+          <div id="shipment-actions" hidden>
+            <button id="ship" type="button">执行发货</button>
+            <div id="confirm-shipping" class="notice" hidden>
+              <p>确认商品已备齐并交运？发货后将生成物流运单。</p>
+              <button id="confirm-ship" type="button">确认发货</button>
+              <button id="cancel-ship" type="button" class="secondary">取消</button>
+            </div>
+          </div>
+          <form id="tracking" class="tracking" hidden>
+            <h3>更新物流节点</h3>
+            <div class="tracking-fields">
+              <label>节点<select name="status" required></select></label>
+              <label>地点<input name="location" maxlength="120" placeholder="例如 校内驿站" required></label>
+            </div>
+            <button type="submit">保存物流节点</button>
+          </form>
+          <section id="history" class="history" aria-labelledby="history-title" hidden>
+            <h3 id="history-title">物流轨迹</h3>
+            <p id="timeline-empty" class="muted">暂无物流节点</p>
+            <ol id="timeline"></ol>
+          </section>
+        </section>
+        <section id="work-list" class="panel queue" aria-labelledby="queue-title">
+          <div class="section-heading">
+            <h2 id="queue-title">近期履约订单</h2>
+            <button id="refresh-list" type="button" class="secondary">刷新列表</button>
+          </div>
+          <p id="queue-message" class="muted"></p>
+          <div id="queue-table" class="table-scroll" hidden>
+            <table>
+              <thead><tr><th scope="col">订单号</th><th scope="col">订单状态</th><th scope="col">物流状态</th></tr></thead>
+              <tbody id="queue-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

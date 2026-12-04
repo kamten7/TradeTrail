@@ -3,6 +3,7 @@ package com.tradetrail.persistence.fulfillment;
 import com.tradetrail.domain.fulfillment.Shipment;
 import com.tradetrail.domain.fulfillment.ShipmentStore;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +16,10 @@ public class MyBatisShipmentStore implements ShipmentStore {
 
     public MyBatisShipmentStore(ShipmentMapper mapper) {
         this.mapper = mapper;
+    }
+
+    public List<WorkOrder> recentWork() {
+        return mapper.recentWork();
     }
 
     public Optional<Shipment> byOrder(long id) {

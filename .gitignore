@@ -6,8 +6,16 @@ frontend/customer/dist-android/
 !**/data/.gitkeep
 *.log
 .env
+.env.*
+!.env.example
+/config/application-local.yml
+/config/application-local.yaml
 .idea/
 .vscode/
+.workbuddy/
+.agents/
+.codex/
+/ai-agent/
 **/test-results/
 **/playwright-report/
 frontend/customer/android/

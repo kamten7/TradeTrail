@@ -2,6 +2,7 @@ package com.tradetrail.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tradetrail.application.integration.CommandService;
+import com.tradetrail.application.order.OrderService;
 import com.tradetrail.domain.TradeFailure;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -17,6 +18,8 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -27,11 +30,14 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
  */
 public class IdempotencyFilter extends OncePerRequestFilter {
     private final CommandService commands;
+    private final OrderService orders;
     private final TransactionTemplate transactions;
     private final ObjectMapper json;
 
-    public IdempotencyFilter(CommandService commands, PlatformTransactionManager manager, ObjectMapper json) {
+    public IdempotencyFilter(CommandService commands, OrderService orders, PlatformTransactionManager manager,
+            ObjectMapper json) {
         this.commands = commands;
+        this.orders = orders;
         this.transactions = new TransactionTemplate(manager);
         this.json = json;
     }
@@ -40,7 +46,8 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return List.of("GET", "HEAD", "OPTIONS").contains(request.getMethod())
                 || !(path.startsWith("/orders") || path.startsWith("/cart") || path.startsWith("/admin")
-                        || path.startsWith("/mock/checkout") || path.equals("/logistics/tracking"));
+                        || path.startsWith("/mock/checkout") || path.equals("/logistics/tracking")
+                        || path.startsWith("/logistics/orders/"));
     }
 
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -79,16 +86,28 @@ public class IdempotencyFilter extends OncePerRequestFilter {
             }
         };
         var cached = new ContentCachingResponseWrapper(response);
-        String command = "http:" + request.getUserPrincipal().getName() + ":" + key;
+        String user = request.getUserPrincipal().getName();
+        String path = request.getRequestURI();
+        String command = "http:" + user + ":" + key;
         try {
             transactions.executeWithoutResult(tx -> {
-                var prior = commands.lock(command, request.getMethod() + " " + request.getRequestURI() + " "
+                var prior = commands.lock(command, request.getMethod() + " " + path + " "
                         + new String(bytes, StandardCharsets.UTF_8));
                 if (prior.responseStatus() != null) {
                     cached.setStatus(prior.responseStatus());
                     cached.setContentType("application/json;charset=UTF-8");
                     try {
-                        cached.getWriter().write(prior.responseBody());
+                        if (HttpMethod.POST.matches(request.getMethod())
+                                && (path.equals("/orders") || path.equals("/cart/checkout"))) {
+                            var order = orders.findByRequest(user, key)
+                                    .orElseThrow(() -> new TradeFailure("ORDER_NOT_FOUND", "订单不存在"));
+                            if (path.equals("/orders")) {
+                                cached.setHeader(HttpHeaders.LOCATION, "/orders/" + order.id());
+                            }
+                            cached.getWriter().write(json.writeValueAsString(order));
+                        } else {
+                            cached.getWriter().write(prior.responseBody());
+                        }
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
@@ -116,7 +135,11 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     }
 
     private void writeError(HttpServletResponse response, TradeFailure error) throws IOException {
-        response.setStatus(error.code().equals("IDEMPOTENCY_CONFLICT") ? 409 : 400);
+        response.setStatus(switch (error.code()) {
+            case "IDEMPOTENCY_CONFLICT" -> 409;
+            case "ORDER_NOT_FOUND" -> 404;
+            default -> 400;
+        });
         response.setContentType("application/json;charset=UTF-8");
         json.writeValue(response.getOutputStream(),
                 ApiErrorHandler.body(error.code(), error.getMessage(), "", List.of()));

@@ -3,12 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node dev.mjs",
+    "dev:logistics": "vite logistics",
     "test:e2e": "playwright test",
     "format": "prettier --write \"{customer,merchant}/src/**/*.{vue,ts,css}\" \"{customer,merchant}/vite.config.ts\" \"shared/*.ts\" \"tests/*.ts\" playwright.config.ts",
     "format:check": "prettier --check \"{customer,merchant}/src/**/*.{vue,ts,css}\" \"{customer,merchant}/vite.config.ts\" \"shared/*.ts\" \"tests/*.ts\" playwright.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
-    "prettier": "^3.9.10"
+    "prettier": "^3.9.10",
+    "vite": "7.3.7"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.0.1"
   }
 }

@@ -18,6 +18,7 @@ const error = ref('')
 const loading = ref(true)
 const busy = ref(false)
 const page = ref(0)
+const hasNext = ref(false)
 const popup = ref(false)
 const popupMode = ref<'apply' | 'tracking'>('apply')
 const selected = ref<Order>()
@@ -30,15 +31,19 @@ const color = (status: string) =>
     : status === 'PENDING_PAYMENT' || status === 'AWAITING_SHIPMENT'
       ? 'warning'
       : 'primary'
-async function load(quiet = false) {
+async function load(quiet = false, targetPage = page.value) {
   if (!quiet) {
     loading.value = true
     error.value = ''
   }
   try {
-    const result = await api<Order[]>('/orders?page=' + page.value)
-    orders.value = result
-    for (const o of result) {
+    const result = await api<{ items: Order[]; hasNext: boolean }>(
+      '/orders?pagination=metadata&page=' + targetPage,
+    )
+    orders.value = result.items
+    page.value = targetPage
+    hasNext.value = result.hasNext
+    for (const o of result.items) {
       if (['AWAITING_SHIPMENT', 'SHIPPED', 'COMPLETED', 'CLOSED_REFUNDED'].includes(o.status)) {
         try {
           cases.value[o.id] = await api<AfterSale>('/orders/' + o.id + '/after-sales')
@@ -139,8 +144,7 @@ async function track(o: Order) {
   }
 }
 async function move(delta: number) {
-  page.value += delta
-  await load()
+  await load(false, page.value + delta)
 }
 onMounted(() => void load())
 </script>
@@ -150,7 +154,9 @@ onMounted(() => void load())
       <div>
         <h1>我的订单</h1>
       </div>
-      <van-button size="small" plain :loading="loading" @click="load()">刷新</van-button>
+      <van-button size="small" plain :loading="loading" :disabled="busy" @click="load()">
+        刷新
+      </van-button>
     </div>
     <div v-if="error" role="alert" class="error-panel">
       <p>{{ error }}</p>
@@ -163,7 +169,7 @@ onMounted(() => void load())
     <template v-else>
       <article v-for="o in orders" :key="o.id" class="order-card">
         <div class="row order-header">
-          <strong>订单 #{{ o.id }}</strong>
+          <strong>订单号 {{ o.id }}</strong>
           <van-tag :type="color(o.status)" plain>{{ label(o.status) }}</van-tag>
         </div>
         <div v-for="i in o.items" :key="i.productId" class="order-item">
@@ -228,11 +234,11 @@ onMounted(() => void load())
       </article>
     </template>
     <div class="row">
-      <van-button size="small" plain :disabled="loading || page === 0" @click="move(-1)">
+      <van-button size="small" plain :disabled="loading || busy || page === 0" @click="move(-1)">
         上一页
       </van-button>
       <span class="muted">第 {{ page + 1 }} 页</span>
-      <van-button size="small" plain :disabled="loading || orders.length < 20" @click="move(1)">
+      <van-button size="small" plain :disabled="loading || busy || !hasNext" @click="move(1)">
         下一页
       </van-button>
     </div>
@@ -247,9 +253,9 @@ onMounted(() => void load())
         <h2>
           {{ popupMode === 'apply' ? '申请售后' : '物流轨迹' }}
         </h2>
-        <p class="muted">
-          订单 #{{ selected?.id }}
-          <span v-if="popupMode === 'tracking'">· {{ selected?.trackingNo }}</span>
+        <p class="muted">订单号 {{ selected?.id }}</p>
+        <p v-if="popupMode === 'tracking'" class="muted" style="overflow-wrap: anywhere">
+          物流运单号 {{ selected?.trackingNo }}
         </p>
         <template v-if="popupMode === 'tracking'">
           <van-loading v-if="trackingLoading" />

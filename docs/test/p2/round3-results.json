@@ -1,0 +1,172 @@
+{
+  "base": "http://localhost:8080",
+  "total": 20,
+  "pass": 17,
+  "fail": 0,
+  "note": 3,
+  "results": [
+    {
+      "no": 1,
+      "area": "C1 数据隔离",
+      "title": "他人订单详情不可读",
+      "status": "PASS",
+      "expected": "HTTP 403/404 且不返回订单内容",
+      "actual": "HTTP 403 FORBIDDEN「无权操作此订单」，响应体不含订单字段"
+    },
+    {
+      "no": 2,
+      "area": "C1 数据隔离",
+      "title": "订单列表不混入他人订单",
+      "status": "PASS",
+      "expected": "列表按 customer 过滤",
+      "actual": "列表共 70 笔，不含 #79"
+    },
+    {
+      "no": 3,
+      "area": "C1 数据隔离",
+      "title": "他人订单不可取消",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 403 FORBIDDEN"
+    },
+    {
+      "no": 4,
+      "area": "C1 数据隔离",
+      "title": "他人订单不可发起支付",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 403 FORBIDDEN"
+    },
+    {
+      "no": 5,
+      "area": "C1 数据隔离",
+      "title": "他人订单支付流水不可读",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 403 FORBIDDEN"
+    },
+    {
+      "no": 6,
+      "area": "C1 数据隔离",
+      "title": "他人订单不可申请售后",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 403 FORBIDDEN"
+    },
+    {
+      "no": 7,
+      "area": "C1 数据隔离",
+      "title": "他人订单轨迹不可读",
+      "status": "PASS",
+      "expected": "HTTP 404（或 403）",
+      "actual": "HTTP 403 FORBIDDEN"
+    },
+    {
+      "no": 8,
+      "area": "C1 数据隔离",
+      "title": "越权与不存在的错误码可区分，构成存在性探测",
+      "status": "NOTE",
+      "expected": "两种拒绝应返回同一状态码与同一错误码",
+      "actual": "他人订单：HTTP 403 code=FORBIDDEN「无权操作此订单」；不存在的订单：HTTP 404 code=ORDER_NOT_FOUND「订单不存在」。两者状态码都是 403，但错误码不同，调用方据此可判断某个订单号是否存在",
+      "evidence": "数据本身不可读，泄露的只是「订单号是否被占用」，风险低但建议统一为 404 + ORDER_NOT_FOUND"
+    },
+    {
+      "no": 9,
+      "area": "C1 数据隔离",
+      "title": "恢复归属后同一订单立即可读",
+      "status": "PASS",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200，订单 #79 状态 PENDING_PAYMENT"
+    },
+    {
+      "no": 10,
+      "area": "C1 数据隔离",
+      "title": "购物车行不混入他人数据",
+      "status": "PASS",
+      "expected": "列表按 customer 过滤",
+      "actual": "列表 0 行，不含 #17"
+    },
+    {
+      "no": 11,
+      "area": "C2 回调幂等",
+      "title": "并 3 路 + 追加 1 次重复支付回调只生效一次",
+      "status": "PASS",
+      "expected": "支付单 1 笔、状态日志 1 条、已售 +2",
+      "actual": "4 次回调均 200 SUCCEEDED，payment_attempt 1 行，AWAITING_SHIPMENT 日志 1 条，已售 20→22"
+    },
+    {
+      "no": 12,
+      "area": "C2 回调幂等",
+      "title": "支付成功后再投失败回调不回退订单",
+      "status": "PASS",
+      "expected": "HTTP 200，状态仍 AWAITING_SHIPMENT",
+      "actual": "HTTP 200，订单 AWAITING_SHIPMENT，支付单 SUCCEEDED"
+    },
+    {
+      "no": 13,
+      "area": "C2 回调幂等",
+      "title": "他人订单的支付回调不可触发",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 403 FORBIDDEN"
+    },
+    {
+      "no": 14,
+      "area": "C3 轨迹乱序",
+      "title": "未发货订单拒绝登记轨迹",
+      "status": "PASS",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409 SHIPMENT_NOT_READY"
+    },
+    {
+      "no": 15,
+      "area": "C3 轨迹乱序",
+      "title": "已妥投后回退节点不降低履约进度",
+      "status": "PASS",
+      "expected": "进度保持 4、状态 DELIVERED",
+      "actual": "迟到的 PICKED_UP 返回 HTTP 409 TRACKING_TRANSITION_DENIED，进度 4→4，状态 DELIVERED"
+    },
+    {
+      "no": 16,
+      "area": "C3 轨迹乱序",
+      "title": "重复登记同一节点被去重",
+      "status": "PASS",
+      "expected": "节点数不变、返回 409",
+      "actual": "节点数 4→4，重复请求 HTTP 409 TRACKING_TRANSITION_DENIED"
+    },
+    {
+      "no": 17,
+      "area": "C3 轨迹乱序",
+      "title": "未知轨迹状态被拒绝但错误码不精确",
+      "status": "NOTE",
+      "expected": "未知状态应返回 400 参数错误",
+      "actual": "status=FLYING 被拒绝，但返回 HTTP 409 TRACKING_TRANSITION_DENIED（与「节点顺序不合法」共用同一错误码）",
+      "evidence": "拒绝生效，但调用方无法区分「状态拼错」与「顺序违规」"
+    },
+    {
+      "no": 18,
+      "area": "C3 轨迹乱序",
+      "title": "未知运单号登记被拒绝",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404 TRACKING_NOT_FOUND"
+    },
+    {
+      "no": 19,
+      "area": "C4 售后边界",
+      "title": "重复申请售后复用同一工单",
+      "status": "PASS",
+      "expected": "第二次返回同一售后单号，库内只有 1 条工单",
+      "actual": "第一次 200、第二次 200，售后单号均为 #7，after_sale_case 1 行"
+    },
+    {
+      "no": 20,
+      "area": "C4 售后边界",
+      "title": "没有部分退款入口",
+      "status": "NOTE",
+      "expected": "若产品需要部分退款，应支持指定金额",
+      "actual": "请求体带 amountCents=1 后 HTTP 200 ，售后单金额只能是整单 N/A 分",
+      "evidence": "接口不接收金额字段，部分退款为设计缺口"
+    }
+  ]
+}

@@ -8,13 +8,16 @@ export const useSessionStore = defineStore('merchant-session', () => {
   const checking = ref(true)
   const error = ref('')
   const revision = ref(0)
-  async function refresh() {
-    checking.value = true
+  async function refresh(showLoading = true) {
+    const hadMerchantSession = Boolean(user.value)
+    if (showLoading) checking.value = true
     error.value = ''
     try {
       const result = await session()
       user.value = result.roles.includes('ROLE_MERCHANT_ADMIN') ? result.user : ''
-      if (result.user && !user.value) error.value = '当前登录的是用户账号，请使用店家账号登录。'
+      if (result.user && !user.value)
+        error.value = '当前浏览器登录的是其他角色，请使用商家账号登录。'
+      if (!result.user && hadMerchantSession) error.value = '登录已过期，请重新登录。'
     } catch (cause) {
       error.value = (cause as Error).message
     } finally {

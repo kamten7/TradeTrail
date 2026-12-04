@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -90,6 +91,10 @@ public class OrderService {
         return o;
     }
 
+    public Optional<Order> findByRequest(String customer, String key) {
+        return orders.findByRequest(customer, key);
+    }
+
     public Order find(long id) {
         return orders.find(id).orElseThrow(() -> new TradeFailure("ORDER_NOT_FOUND", "订单不存在"));
     }
@@ -129,8 +134,13 @@ public class OrderService {
 
     @Transactional
     public Order ship(long id, String tracking) {
+        return ship(id, tracking, "merchant");
+    }
+
+    @Transactional
+    public Order ship(long id, String tracking, String actor) {
         var o = lock(id);
-        change(o, Event.SHIPMENT_ACCEPTED, "merchant", tracking);
+        change(o, Event.SHIPMENT_ACCEPTED, actor, tracking);
         return find(id);
     }
 

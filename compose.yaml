@@ -11,6 +11,9 @@ services:
       - "127.0.0.1:3311:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./database/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/02-demo-data.sql:/docker-entrypoint-initdb.d/02-demo-data.sql:ro
+      - ./database/03-demo-scenarios.sql:/docker-entrypoint-initdb.d/03-demo-scenarios.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 5s

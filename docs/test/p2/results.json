@@ -1,0 +1,763 @@
+{
+  "base": "http://localhost:8080",
+  "at": "2026-12-02T15:15:58.292Z",
+  "total": 82,
+  "pass": 76,
+  "fail": 1,
+  "note": 5,
+  "facts": {
+    "products": {
+      "pA": 1,
+      "pB": 2,
+      "pC": 3,
+      "pD": 4,
+      "pE": 5
+    },
+    "xssProduct": 6,
+    "cartMerge": [
+      {
+        "id": 1,
+        "customer": "customer",
+        "productId": 2,
+        "quantity": 5,
+        "selected": true
+      }
+    ],
+    "cartOrder": 1,
+    "staleReplay": {
+      "replay": "PENDING_PAYMENT",
+      "fresh": "AWAITING_SHIPMENT"
+    },
+    "oversell": {
+      "ok": 5,
+      "statuses": [
+        201,
+        409,
+        201,
+        409,
+        409,
+        201,
+        201,
+        201,
+        409,
+        409
+      ],
+      "available": 0,
+      "reserved": 5,
+      "sold": 0
+    },
+    "logisticsOrder": 20,
+    "afterSales": [
+      {
+        "id": 1,
+        "orderId": 21,
+        "customer": "customer",
+        "reason": "QA-R2 待发货阶段申请退款",
+        "status": "APPLIED",
+        "decisionReason": null,
+        "restocked": false,
+        "createdAt": "2026-12-02T15:15:56"
+      }
+    ],
+    "reapply": {
+      "status": 200,
+      "body": {
+        "id": 1,
+        "orderId": 21,
+        "customer": "customer",
+        "reason": "QA-R2 待发货阶段申请退款",
+        "status": "REJECTED",
+        "decisionReason": "QA-R2 审核拒绝：商品已备货",
+        "restocked": false,
+        "createdAt": "2026-12-02T15:15:56"
+      }
+    },
+    "refundStock": {
+      "before": {
+        "available": 990,
+        "reserved": 3,
+        "sold": 7
+      },
+      "after": {
+        "available": 990,
+        "reserved": 3,
+        "sold": 7
+      }
+    },
+    "pagination": {
+      "total": 21,
+      "added": 4
+    },
+    "xssRawName": "QA-R2-XSS <img src=x onerror=alert(1)>",
+    "trace": "e7dc2362-8e71-4ff2-bc65-f1306aa79bab",
+    "idempotency": {
+      "rows": 118,
+      "kb": "24.8"
+    }
+  },
+  "results": [
+    {
+      "no": 1,
+      "area": "M1 入口与会话",
+      "title": "根路径跳转顾客端",
+      "status": "PASS",
+      "expected": "GET / 返回 302 且指向 /customer/",
+      "actual": "HTTP 302，Location=http://localhost:8080/customer/",
+      "evidence": "location=http://localhost:8080/customer/"
+    },
+    {
+      "no": 2,
+      "area": "M1 入口与会话",
+      "title": "顾客端静态入口可访问",
+      "status": "PASS",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "evidence": "/customer/"
+    },
+    {
+      "no": 3,
+      "area": "M1 入口与会话",
+      "title": "商家端静态入口可访问",
+      "status": "PASS",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "evidence": "/merchant/"
+    },
+    {
+      "no": 4,
+      "area": "M1 入口与会话",
+      "title": "物流端静态入口可访问",
+      "status": "PASS",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "evidence": "/logistics/"
+    },
+    {
+      "no": 5,
+      "area": "M1 入口与会话",
+      "title": "三账号登录与角色绑定",
+      "status": "PASS",
+      "expected": "三个账号分别返回自身角色",
+      "actual": "customer→ROLE_CUSTOMER，merchant→ROLE_MERCHANT_ADMIN，logistics→ROLE_LOGISTICS_OPERATOR",
+      "evidence": "POST /login"
+    },
+    {
+      "no": 6,
+      "area": "M1 入口与会话",
+      "title": "错误口令拒绝登录",
+      "status": "PASS",
+      "expected": "HTTP 401 LOGIN_FAILED",
+      "actual": "HTTP 401 LOGIN_FAILED"
+    },
+    {
+      "no": 7,
+      "area": "M1 入口与会话",
+      "title": "注销后会话失效",
+      "status": "PASS",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401"
+    },
+    {
+      "no": 8,
+      "area": "M2 权限矩阵",
+      "title": "GET /admin/products 角色隔离",
+      "status": "PASS",
+      "expected": "非属角色 403、属角色 200",
+      "actual": "customer:403，logistics:403；merchant:200"
+    },
+    {
+      "no": 9,
+      "area": "M2 权限矩阵",
+      "title": "GET /admin/orders 角色隔离",
+      "status": "PASS",
+      "expected": "非属角色 403、属角色 200",
+      "actual": "customer:403，logistics:403；merchant:200"
+    },
+    {
+      "no": 10,
+      "area": "M2 权限矩阵",
+      "title": "GET /logistics/orders 角色隔离",
+      "status": "PASS",
+      "expected": "非属角色 403、属角色 200",
+      "actual": "customer:403，merchant:403；logistics:200"
+    },
+    {
+      "no": 11,
+      "area": "M2 权限矩阵",
+      "title": "GET /cart/items 角色隔离",
+      "status": "PASS",
+      "expected": "非属角色 403、属角色 200",
+      "actual": "merchant:403，logistics:403；customer:200"
+    },
+    {
+      "no": 12,
+      "area": "M2 权限矩阵",
+      "title": "GET /orders 角色隔离",
+      "status": "PASS",
+      "expected": "非属角色 403、属角色 200",
+      "actual": "merchant:403，logistics:403；customer:200"
+    },
+    {
+      "no": 13,
+      "area": "M2 权限矩阵",
+      "title": "未登录读写均被拦截",
+      "status": "PASS",
+      "expected": "读 401、写 401",
+      "actual": "读 401，写 401"
+    },
+    {
+      "no": 14,
+      "area": "M3 商品",
+      "title": "商品创建与初始库存",
+      "status": "PASS",
+      "expected": "HTTP 201 且返回商品号",
+      "actual": "#1 可售 5；#2"
+    },
+    {
+      "no": 15,
+      "area": "M3 商品",
+      "title": "商品下架",
+      "status": "PASS",
+      "expected": "published=false",
+      "actual": "published=false"
+    },
+    {
+      "no": 16,
+      "area": "M3 商品",
+      "title": "名称超 120 字被拒",
+      "status": "PASS",
+      "expected": "HTTP 400 INVALID_PRODUCT",
+      "actual": "HTTP 400 INVALID_PRODUCT"
+    },
+    {
+      "no": 17,
+      "area": "M3 商品",
+      "title": "价格 0 被拒",
+      "status": "PASS",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400 VALIDATION_ERROR"
+    },
+    {
+      "no": 18,
+      "area": "M3 商品",
+      "title": "初始库存为负被拒",
+      "status": "PASS",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400 VALIDATION_ERROR"
+    },
+    {
+      "no": 19,
+      "area": "M3 商品",
+      "title": "库存调整正负与越界",
+      "status": "PASS",
+      "expected": "补货 +7 生效、超扣 -8 返回 409、delta=0 返回 400",
+      "actual": "available=7，超扣 409 OUT_OF_STOCK，零调整 400"
+    },
+    {
+      "no": 20,
+      "area": "M2 权限矩阵",
+      "title": "伪造 CSRF 令牌的写入被拒绝",
+      "status": "PASS",
+      "expected": "HTTP 403 CSRF_INVALID",
+      "actual": "HTTP 403 CSRF_INVALID"
+    },
+    {
+      "no": 21,
+      "area": "M4 购物车",
+      "title": "同商品重复加购累积",
+      "status": "PASS",
+      "expected": "两次加购后该商品数量合计 5",
+      "actual": "行数 1，合计 5（新增返回 201/201）"
+    },
+    {
+      "no": 22,
+      "area": "M4 购物车",
+      "title": "改数量与取消勾选",
+      "status": "PASS",
+      "expected": "数量 4、未勾选、报价为空",
+      "actual": "quantity=4 selected=false quote=0 行"
+    },
+    {
+      "no": 23,
+      "area": "M4 购物车",
+      "title": "勾选后报价金额",
+      "status": "PASS",
+      "expected": "小计 = 单价 × 4",
+      "actual": "单价 ¥59.00 × 4 = ¥236.00，available=true"
+    },
+    {
+      "no": 24,
+      "area": "M4 购物车",
+      "title": "加购数量 0 与 10001",
+      "status": "PASS",
+      "expected": "均返回 HTTP 400",
+      "actual": "400 / 400"
+    },
+    {
+      "no": 25,
+      "area": "M4 购物车",
+      "title": "累计数量超 10000 被拒",
+      "status": "PASS",
+      "expected": "HTTP 400 INVALID_CART",
+      "actual": "HTTP 400 INVALID_CART「数量须在 1 至 10000 之间」"
+    },
+    {
+      "no": 26,
+      "area": "M4 购物车",
+      "title": "下架商品不可加购",
+      "status": "PASS",
+      "expected": "HTTP 409 PRODUCT_UNAVAILABLE",
+      "actual": "HTTP 409 PRODUCT_UNAVAILABLE"
+    },
+    {
+      "no": 27,
+      "area": "M4 购物车",
+      "title": "不存在的商品加购",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404 PRODUCT_NOT_FOUND"
+    },
+    {
+      "no": 28,
+      "area": "M4 购物车",
+      "title": "删除购物车项与重复删除",
+      "status": "PASS",
+      "expected": "首次 204、再次 404",
+      "actual": "204 / 404 CART_ITEM_NOT_FOUND"
+    },
+    {
+      "no": 29,
+      "area": "M4 购物车",
+      "title": "结算报价篡改被拒",
+      "status": "PASS",
+      "expected": "HTTP 409 PRICE_CHANGED",
+      "actual": "HTTP 409 PRICE_CHANGED「商品价格已变化，请重新确认结算」"
+    },
+    {
+      "no": 30,
+      "area": "M4 购物车",
+      "title": "结算明细与购物车不一致被拒",
+      "status": "PASS",
+      "expected": "HTTP 409 CART_CHANGED",
+      "actual": "HTTP 409 CART_CHANGED"
+    },
+    {
+      "no": 31,
+      "area": "M4 购物车",
+      "title": "结算成功清空购物车并占用库存",
+      "status": "PASS",
+      "expected": "200、购物车清空、可售 -1",
+      "actual": "订单 #1，可售 1000→999，购物车 0 行"
+    },
+    {
+      "no": 32,
+      "area": "M5 下单与幂等",
+      "title": "同键同体重放返回原订单",
+      "status": "PASS",
+      "expected": "两次返回同一订单号",
+      "actual": "#2（首次 201，重放 201）"
+    },
+    {
+      "no": 33,
+      "area": "M5 下单与幂等",
+      "title": "同键异体被拒",
+      "status": "PASS",
+      "expected": "HTTP 409 IDEMPOTENCY_CONFLICT",
+      "actual": "HTTP 409 IDEMPOTENCY_CONFLICT「相同请求号不能用于不同参数」"
+    },
+    {
+      "no": 34,
+      "area": "M5 下单与幂等",
+      "title": "缺少或超长请求号被拒",
+      "status": "PASS",
+      "expected": "均返回 HTTP 400",
+      "actual": "无键 400，101 字符 400"
+    },
+    {
+      "no": 35,
+      "area": "M5 下单与幂等",
+      "title": "幂等重放返回最新订单状态",
+      "status": "FAIL",
+      "expected": "重放响应应与订单当前状态一致",
+      "actual": "重放返回 PENDING_PAYMENT，订单实际已为 AWAITING_SHIPMENT",
+      "evidence": "BUG-02 幂等表缓存了首次响应报文，重放会把已付款订单显示为待付款"
+    },
+    {
+      "no": 36,
+      "area": "M5 下单与幂等",
+      "title": "地址 501 字、空明细、数量 0/10001",
+      "status": "PASS",
+      "expected": "均返回 HTTP 400",
+      "actual": "400/400/400/400"
+    },
+    {
+      "no": 37,
+      "area": "M5 下单与幂等",
+      "title": "同一商品重复行被拒",
+      "status": "PASS",
+      "expected": "HTTP 400 INVALID_ORDER",
+      "actual": "HTTP 400 INVALID_ORDER「商品不能重复」"
+    },
+    {
+      "no": 38,
+      "area": "M5 下单与幂等",
+      "title": "不存在/已下架/零库存商品下单",
+      "status": "PASS",
+      "expected": "404 / 409 / 409",
+      "actual": "404 PRODUCT_NOT_FOUND，409 PRODUCT_UNAVAILABLE，409 OUT_OF_STOCK"
+    },
+    {
+      "no": 39,
+      "area": "M5 下单与幂等",
+      "title": "下单价格与最新报价不符被拒",
+      "status": "PASS",
+      "expected": "HTTP 409 PRICE_CHANGED",
+      "actual": "HTTP 409 PRICE_CHANGED"
+    },
+    {
+      "no": 40,
+      "area": "M5 下单与幂等",
+      "title": "失败请求不占用请求号，可改体重试",
+      "status": "PASS",
+      "expected": "首次 409，改体后同键 201",
+      "actual": "409 → 201（订单 #5）"
+    },
+    {
+      "no": 41,
+      "area": "M6 支付",
+      "title": "重复创建支付意图复用同一笔",
+      "status": "PASS",
+      "expected": "两次返回同一支付号",
+      "actual": "09485c23-8c24-40ce-af63-c0136efb050e = 09485c23-8c24-40ce-af63-c0136efb050e，状态 INITIATED"
+    },
+    {
+      "no": 42,
+      "area": "M6 支付",
+      "title": "支付失败不改变订单状态",
+      "status": "PASS",
+      "expected": "订单仍为 PENDING_PAYMENT",
+      "actual": "订单 PENDING_PAYMENT，支付 INITIATED/"
+    },
+    {
+      "no": 43,
+      "area": "M6 支付",
+      "title": "支付成功与重复回调",
+      "status": "PASS",
+      "expected": "订单转待发货，重复回调不报错",
+      "actual": "状态 AWAITING_SHIPMENT，重复回调 200 SUCCEEDED，可售 997"
+    },
+    {
+      "no": 44,
+      "area": "M6 支付",
+      "title": "支付结果可查询",
+      "status": "PASS",
+      "expected": "payment.status=SUCCEEDED",
+      "actual": "{\"id\":\"09485c23-8c24-40ce-af63-c0136efb050e\",\"orderId\":5,\"channel\":\"MOCK\",\"amountCents\":5900,\"status\":\"SUCCEEDED\",\"providerStatus\":\"SUCCEEDE"
+    },
+    {
+      "no": 45,
+      "area": "M6 支付",
+      "title": "已取消订单不可再支付",
+      "status": "PASS",
+      "expected": "HTTP 409 ORDER_TRANSITION_DENIED",
+      "actual": "HTTP 409 ORDER_TRANSITION_DENIED，当前 CLOSED_UNPAID"
+    },
+    {
+      "no": 46,
+      "area": "M6 支付",
+      "title": "重复取消幂等",
+      "status": "PASS",
+      "expected": "再次取消仍返回 CLOSED_UNPAID 且不报错",
+      "actual": "HTTP 200 CLOSED_UNPAID"
+    },
+    {
+      "no": 47,
+      "area": "M6 支付",
+      "title": "已付款订单不可取消",
+      "status": "PASS",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409 ORDER_TRANSITION_DENIED「当前订单不允许此操作」"
+    },
+    {
+      "no": 48,
+      "area": "M7 并发",
+      "title": "10 并发抢 5 件库存不超卖",
+      "status": "PASS",
+      "expected": "成功 5 笔，可售 0，预留 5",
+      "actual": "成功 5 笔，失败状态 409，可售 0 预留 5 已售 0"
+    },
+    {
+      "no": 49,
+      "area": "M7 并发",
+      "title": "同键 5 并发只产生 1 笔订单",
+      "status": "PASS",
+      "expected": "全部响应同一订单号",
+      "actual": "订单 #17，状态 201/201/201/201/201"
+    },
+    {
+      "no": 50,
+      "area": "M7 并发",
+      "title": "6 并发重复支付回调只生效一次",
+      "status": "PASS",
+      "expected": "订单转待发货且全部回调 200",
+      "actual": "状态 AWAITING_SHIPMENT，响应码 200"
+    },
+    {
+      "no": 51,
+      "area": "M7 并发",
+      "title": "已付款订单再次重放建单请求",
+      "status": "NOTE",
+      "expected": "返回原订单且不改状态",
+      "actual": "返回 201，#17 状态 PENDING_PAYMENT"
+    },
+    {
+      "no": 52,
+      "area": "M8 履约与物流",
+      "title": "商家发货与重复发货幂等",
+      "status": "PASS",
+      "expected": "状态 SHIPPED、运单号稳定",
+      "actual": "运单 MOCK-e3966553-ae86-46f2-b028-2feafd761594（重复发货返回同一运单）"
+    },
+    {
+      "no": 53,
+      "area": "M8 履约与物流",
+      "title": "四段轨迹登记与顾客查询",
+      "status": "PASS",
+      "expected": "顾客可见 4 个节点且末节点已妥投",
+      "actual": "节点数 4，末节点 DELIVERED/课程测试驿站，登记回执 201/201/201/201"
+    },
+    {
+      "no": 54,
+      "area": "M8 履约与物流",
+      "title": "已妥投运单不允许回退或重复登记",
+      "status": "PASS",
+      "expected": "HTTP 409 TRACKING_TRANSITION_DENIED",
+      "actual": "HTTP 409 TRACKING_TRANSITION_DENIED"
+    },
+    {
+      "no": 55,
+      "area": "M8 履约与物流",
+      "title": "不存在运单登记轨迹",
+      "status": "PASS",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404 TRACKING_NOT_FOUND"
+    },
+    {
+      "no": 56,
+      "area": "M7 并发",
+      "title": "商家与物流端 4 路并发发货只生成一件运单",
+      "status": "PASS",
+      "expected": "shipment 表仅 1 行",
+      "actual": "运单行数 1，响应 200/200/201/201，运单号 MOCK-3dd5c735-267a-428e-8b0a-4e16914794ff"
+    },
+    {
+      "no": 57,
+      "area": "M8 履约与物流",
+      "title": "确认收货与重复确认",
+      "status": "PASS",
+      "expected": "状态 COMPLETED 且重复确认不报错",
+      "actual": "COMPLETED / COMPLETED，completedAt=2026-12-02T15:15:56"
+    },
+    {
+      "no": 58,
+      "area": "M8 履约与物流",
+      "title": "未付款订单不可发货",
+      "status": "PASS",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409 ORDER_TRANSITION_DENIED，当前 PENDING_PAYMENT"
+    },
+    {
+      "no": 59,
+      "area": "M8 履约与物流",
+      "title": "物流端发货与登记轨迹",
+      "status": "PASS",
+      "expected": "发货 201、轨迹登记 201",
+      "actual": "订单 #20 运单 MOCK-b8fb98da-ce53-4649-a469-98b70931b422"
+    },
+    {
+      "no": 60,
+      "area": "M9 售后",
+      "title": "重复申请复用同一工单",
+      "status": "PASS",
+      "expected": "两次返回同一工单号",
+      "actual": "工单 #1（重复提交返回同一工单）"
+    },
+    {
+      "no": 61,
+      "area": "M9 售后",
+      "title": "售后冻结履约，商家发货被拒",
+      "status": "PASS",
+      "expected": "fulfillmentHold=true 且发货 409",
+      "actual": "hold=true，发货 409 ORDER_TRANSITION_DENIED"
+    },
+    {
+      "no": 62,
+      "area": "M9 售后",
+      "title": "待付款订单不可申请售后",
+      "status": "PASS",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409 ORDER_TRANSITION_DENIED"
+    },
+    {
+      "no": 63,
+      "area": "M9 售后",
+      "title": "售后原因 501 字与空白",
+      "status": "PASS",
+      "expected": "均返回 HTTP 400",
+      "actual": "400 INVALID_REASON / 400 VALIDATION_ERROR"
+    },
+    {
+      "no": 64,
+      "area": "M9 售后",
+      "title": "拒绝售后后解冻并可正常发货",
+      "status": "PASS",
+      "expected": "REJECTED、hold=false、发货成功",
+      "actual": "工单 REJECTED，hold=false，订单 SHIPPED"
+    },
+    {
+      "no": 65,
+      "area": "M9 售后",
+      "title": "售后被拒后无法再次申请",
+      "status": "NOTE",
+      "expected": "通常应允许针对同一订单重新发起售后",
+      "actual": "再次申请直接返回原工单，状态仍为 REJECTED，用户无二次申诉入口",
+      "evidence": "产品待确认：一单一售后还是可重复申请"
+    },
+    {
+      "no": 66,
+      "area": "M9 售后",
+      "title": "已发货订单退款成功并关单",
+      "status": "PASS",
+      "expected": "REFUNDED、订单 CLOSED_REFUNDED",
+      "actual": "工单 REFUNDED，订单 CLOSED_REFUNDED"
+    },
+    {
+      "no": 67,
+      "area": "M9 售后",
+      "title": "已发货订单退款不回补库存（按设计）",
+      "status": "PASS",
+      "expected": "文档规定已发货阶段退款保留运单且不回补库存",
+      "actual": "退款前后 可售 990→990，已售 7→7，与《产品需求文档》第 112 行一致"
+    },
+    {
+      "no": 68,
+      "area": "M9 售后",
+      "title": "退款不回补带来的库存口径盲区",
+      "status": "NOTE",
+      "expected": "报表应能区分退款损失与真实销量",
+      "actual": "已发货退款后 sold 永久包含该笔 7 件，库内无退货入库记录，销量报表需另扣退款单"
+    },
+    {
+      "no": 69,
+      "area": "M9 售后",
+      "title": "待发货阶段退款回补库存",
+      "status": "PASS",
+      "expected": "可售 +3、已售 -3、restocked=true",
+      "actual": "可售 987→990，已售 10→7，restocked=true"
+    },
+    {
+      "no": 70,
+      "area": "M9 售后",
+      "title": "退款流水落库",
+      "status": "PASS",
+      "expected": "refund.status=SUCCEEDED",
+      "actual": "退款 5900 分，来源 undefined"
+    },
+    {
+      "no": 71,
+      "area": "M9 售后",
+      "title": "订单状态日志完整可审计",
+      "status": "PASS",
+      "expected": "日志包含退款事件",
+      "actual": "6 条：→PENDING_PAYMENT:PLACE_ORDER，PENDING_PAYMENT→AWAITING_SHIPMENT:PAYMENT_CONFIRMED，AWAITING_SHIPMENT→SHIPPED:SHIPMENT_ACCEPTED，SHIPPED→SHIPPED:HOLD_FULFILLMENT，SHIPPED→CLOSED_REFUNDED:FULL_REFUND_SUCCEEDED，CLOSED_REFUNDED→CLOSED_REFUNDED:RELEASE_HOLD"
+    },
+    {
+      "no": 72,
+      "area": "M10 分页",
+      "title": "订单恰好 20 笔满页时 hasNext=false",
+      "status": "PASS",
+      "expected": "满页时不再放行下一页",
+      "actual": "共 20 笔，首页 20 条，hasNext=false"
+    },
+    {
+      "no": 73,
+      "area": "M10 分页",
+      "title": "每页 10 条的第 2 页恰好满页时 hasNext=false",
+      "status": "PASS",
+      "expected": "第 2 页 10 条且无下一页",
+      "actual": "共 20 笔，第 2 页 10 条，hasNext=false"
+    },
+    {
+      "no": 74,
+      "area": "M10 分页",
+      "title": "21 笔时第 3 页 1 条且无下一页",
+      "status": "PASS",
+      "expected": "1 条、hasNext=false",
+      "actual": "共 21 笔，第 3 页 1 条，hasNext=false"
+    },
+    {
+      "no": 75,
+      "area": "M10 分页",
+      "title": "非法分页参数 page=-1/size=0/size=101",
+      "status": "PASS",
+      "expected": "均 400 INVALID_PAGE",
+      "actual": "400:INVALID_PAGE，400:INVALID_PAGE，400:INVALID_PAGE"
+    },
+    {
+      "no": 76,
+      "area": "M10 分页",
+      "title": "size=100 边界可接受",
+      "status": "PASS",
+      "expected": "HTTP 200",
+      "actual": "21 条"
+    },
+    {
+      "no": 77,
+      "area": "M11 安全",
+      "title": "路径参数注入被拒",
+      "status": "PASS",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400 VALIDATION_ERROR"
+    },
+    {
+      "no": 78,
+      "area": "M11 安全",
+      "title": "商品名未做服务端清洗",
+      "status": "NOTE",
+      "expected": "服务端应对富文本字符做转义或白名单",
+      "actual": "接口原样返回 \"QA-R2-XSS <img src=x onerror=alert(1)>\"，需确认前端渲染是否转义"
+    },
+    {
+      "no": 79,
+      "area": "M11 安全",
+      "title": "畸形 JSON/类型错误返回统一错误结构",
+      "status": "PASS",
+      "expected": "HTTP 400 VALIDATION_ERROR",
+      "actual": "HTTP 400 VALIDATION_ERROR traceId=e7dc2362"
+    },
+    {
+      "no": 80,
+      "area": "M11 安全",
+      "title": "错误响应带可追踪 traceId",
+      "status": "PASS",
+      "expected": "traceId 非空",
+      "actual": "traceId=e7dc2362-8e71-4ff2-bc65-f1306aa79bab"
+    },
+    {
+      "no": 81,
+      "area": "M11 安全",
+      "title": "顾客端 SPA 由后端托管",
+      "status": "PASS",
+      "expected": "返回 index.html",
+      "actual": "GET /customer/ 200 且含 #app 挂载点"
+    },
+    {
+      "no": 82,
+      "area": "M11 安全",
+      "title": "幂等记录无过期清理",
+      "status": "NOTE",
+      "expected": "写请求的响应快照应有过期策略或归档任务",
+      "actual": "本轮约 90 次写请求后 idempotency_record 已达 118 行、响应正文合计约 24.8 KB，表内无 expires_at 字段，代码与定时任务中也没有清理逻辑"
+    }
+  ]
+}

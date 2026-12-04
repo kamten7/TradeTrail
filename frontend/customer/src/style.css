@@ -127,6 +127,9 @@ p {
   padding: 0.75rem;
   background: #f2f5f7;
 }
+.checkout-address {
+  display: block;
+}
 .customer-login {
   max-width: 30rem;
   margin: 1rem auto;
