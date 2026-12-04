@@ -13,7 +13,7 @@ npm ci --prefix frontend/customer
 npm ci --prefix frontend/merchant
 ```
 
-首次启动空的 MySQL 数据卷时，Compose 会依次执行 [建表脚本](database/01-schema.sql)和[演示数据脚本](database/02-demo-data.sql)。数据库会有 16 张业务表及 4 件带库存的演示商品，其中 3 件已上架。已有数据卷继续使用原数据。后端启动后会用 Flyway 接管或校验迁移记录。
+首次启动空的 MySQL 数据卷时，Compose 会建表并导入基础数据和[三端演示数据](database/03-demo-scenarios.sql)。新库包含 16 件商品（13 件已上架）、8 笔顾客订单、7 个运单和 1 笔待审核售后。已有数据卷可按[部署手册](docs/07-部署与运维手册.md#补充演示数据)追加同一批演示数据。后端启动后会用 Flyway 接管或校验迁移记录。
 
 从仓库根目录打开两个终端，分别启动后端和前端。
 
