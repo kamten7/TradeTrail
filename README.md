@@ -36,9 +36,9 @@ scripts\stop-local.bat
 
 | 入口 | 地址 | 本机演示账号 |
 | --- | --- | --- |
-| 顾客商城 | http://127.0.0.1:5173/ | `customer` / `customer123` |
-| 商家管理台 | http://127.0.0.1:5174/ | `merchant` / `merchant123` |
-| 物流工作台 | http://127.0.0.1:5175/ | `logistics` / `logistics123` |
+| 顾客商城 | http://localhost:5173/ | `customer` / `customer123` |
+| 商家管理台 | http://localhost:5174/ | `merchant` / `merchant123` |
+| 物流工作台 | http://localhost:5175/ | `logistics` / `logistics123` |
 
 可以在同一个浏览器的三个标签页分别登录。新库可直接选一件演示商品结算。商家也可以创建并上架自己的测试商品。
 
@@ -52,7 +52,7 @@ Copy-Item config/application-local.example.yml config/application-local.yml
 Copy-Item frontend/.env.example frontend/.env.local
 ```
 
-完整配置与排错步骤见[部署与运维手册](docs/07-部署与运维手册.md)。
+完整配置、排错步骤和演示前检查见[部署与运维手册](docs/07-部署与运维手册.md)。
 
 ## 验证
 

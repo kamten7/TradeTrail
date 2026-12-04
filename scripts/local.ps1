@@ -118,9 +118,9 @@ try {
         Wait-ForService $service $process
     }
 
-    Write-Host 'Customer   http://127.0.0.1:5173/'
-    Write-Host 'Merchant   http://127.0.0.1:5174/'
-    Write-Host 'Logistics  http://127.0.0.1:5175/'
+    Write-Host 'Customer   http://localhost:5173/'
+    Write-Host 'Merchant   http://localhost:5174/'
+    Write-Host 'Logistics  http://localhost:5175/'
     Write-Host "Logs: $runDirectory"
 } catch {
     foreach ($service in $started) {
