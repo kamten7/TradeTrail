@@ -2,9 +2,9 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
-const baseUrl = process.env.COURSE_URL || 'http://127.0.0.1:8080'
+const baseUrl = process.env.COURSE_URL || 'http://localhost:8080'
 const splitHost =
-  process.env.TRADETRAIL_SPLIT_TEST_HOST ?? (process.env.COURSE_URL ? undefined : '127.0.0.1')
+  process.env.TRADETRAIL_SPLIT_TEST_HOST ?? (process.env.COURSE_URL ? undefined : 'localhost')
 const splitUrl = (port: number) => 'http://' + splitHost + ':' + port
 const merchantUrl = splitHost ? splitUrl(5174) + '/' : baseUrl + '/merchant/'
 const customerUrl = splitHost ? splitUrl(5173) + '/' : baseUrl + '/customer/'

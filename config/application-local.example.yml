@@ -3,7 +3,7 @@
 
 server:
   # 前端通过服务器进程代理 API。同机运行时，后端可保持只监听本机。
-  address: 127.0.0.1
+  address: localhost
   # 改端口时同步更新 frontend/.env.local 中的 TRADETRAIL_API_TARGET。
   port: 8080
 
@@ -11,7 +11,7 @@ server:
 # 默认自带 Compose 演示库，端口为 3311。数据库连接和会话统一使用 UTC。
 # spring:
 #   datasource:
-#     url: jdbc:mysql://127.0.0.1:3311/tradetrail_course?sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+#     url: jdbc:mysql://localhost:3311/tradetrail_course?sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
 #     username: 在本地填入数据库用户名
 #     password: 在本地填入数据库密码
 

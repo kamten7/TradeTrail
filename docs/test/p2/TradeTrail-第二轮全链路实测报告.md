@@ -8,7 +8,7 @@
 | 基线 | `test` 分支 `3e892f9`（dev → test 合并），工作区干净，无未提交改动 |
 | 相对第一轮 | 第一轮基线为 `b0f4491`，本轮前进了 8 个提交：三端独立运行、物流工作台重做、配置模板补齐、Flyway 新增 `V4__tracking_timestamp_precision` |
 | 构建 | `mvn -DskipTests package` 重新打包，JDK 21.0.13.1；两端 `npm run build` 重出 dist，静态页由后端托管 |
-| 应用 | `java -jar target/tradetrail-0.1.0-SNAPSHOT.jar`，监听 `127.0.0.1:8080` |
+| 应用 | `java -jar target/tradetrail-0.1.0-SNAPSHOT.jar`，访问地址 `localhost:8080` |
 | 阶段 A（主用例） | `--tradetrail.jobs.enabled=false`，关闭超时扫描，保证 82 项接口用例的订单不被自动关单打断 |
 | 阶段 B（超时专项） | `--tradetrail.payment-minutes=1 --tradetrail.jobs.enabled=true --tradetrail.jobs.lifecycle-delay-ms=2000`，把付款时限压到 1 分钟、扫描周期压到 2 秒 |
 | 数据库 | 同一 Docker Compose 容器 `tradetrail-course-mysql-1`（`mysql:8.4`），但使用**独立库** `tradetrail_r2`，Flyway 全新执行 4 个迁移，schema 版本 v4 |

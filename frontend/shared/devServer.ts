@@ -14,7 +14,7 @@ export function frontendConfig(role: Role, command: string, env: Record<string, 
     base: standalone ? '/' : '/' + role + '/',
     define: { __TRADETRAIL_API_PREFIX__: JSON.stringify(standalone ? prefix : '') },
     server: {
-      host: env.TRADETRAIL_WEB_HOST || '127.0.0.1',
+      host: env.TRADETRAIL_WEB_HOST || 'localhost',
       allowedHosts: env.TRADETRAIL_WEB_ALLOWED_HOSTS?.split(',')
         .map((host) => host.trim())
         .filter(Boolean),
@@ -22,7 +22,7 @@ export function frontendConfig(role: Role, command: string, env: Record<string, 
       strictPort: true,
       proxy: {
         ['^' + prefix + '(?=/|$)']: {
-          target: env.TRADETRAIL_API_TARGET || 'http://127.0.0.1:8080',
+          target: env.TRADETRAIL_API_TARGET || 'http://localhost:8080',
           changeOrigin: true,
           cookiePathRewrite: prefix,
           rewrite: (path: string) => path.slice(prefix.length) || '/',

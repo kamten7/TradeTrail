@@ -18,5 +18,5 @@ if errorlevel 1 (
 )
 
 echo.
-echo MySQL is healthy on 127.0.0.1:3311, database tradetrail_course.
+echo MySQL is healthy on localhost:3311, database tradetrail_course.
 exit /b 0
