@@ -5,7 +5,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })
 const page = await ctx.newPage()
 
-await page.goto('http://127.0.0.1:5173/#/login')
+await page.goto('http://localhost:5173/#/login')
 await page.getByPlaceholder('请输入用户账号').fill('customer')
 await page.getByPlaceholder('请输入密码').fill('customer123')
 await page.getByRole('button', { name: '登录商城' }).click()
@@ -19,7 +19,7 @@ for (const name of ['QA-R2-002 常规链路测试', 'QA-R2-005 库存调整测�
   await page.waitForTimeout(400)
 }
 
-await page.goto('http://127.0.0.1:5173/#/cart')
+await page.goto('http://localhost:5173/#/cart')
 await page.waitForTimeout(1200)
 
 const panel = page.locator('text=确认结算').locator('xpath=ancestor::*[contains(@class,"panel") or contains(@class,"summary") or contains(@class,"card")][1]')

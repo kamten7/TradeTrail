@@ -1,6 +1,6 @@
 # 默认连接 Docker Compose 中的 MySQL，交易使用 UTC 与读已提交隔离。
 server:
-  address: 127.0.0.1
+  address: localhost
   port: 8080
 spring:
   config:

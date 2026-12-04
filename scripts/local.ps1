@@ -43,7 +43,7 @@ function Wait-ForService($service, $process) {
         if ($process.HasExited) { break }
         $ready = $true
         for ($i = 0; $i -lt $service.Ports.Count; $i++) {
-            $url = "http://127.0.0.1:$($service.Ports[$i])$($service.Paths[$i])"
+            $url = "http://localhost:$($service.Ports[$i])$($service.Paths[$i])"
             try {
                 $check = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 2
                 if ($check.StatusCode -ne 200) { $ready = $false }

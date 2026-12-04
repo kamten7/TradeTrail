@@ -6,10 +6,10 @@
 | --- | --- |
 | 日期 | 2026 年 12 月 2 日 |
 | 基线 | 头歌 `test` 分支 `3e892f9`（含「三端独立运行」「补齐配置模板」），工作区干净 |
-| 架构 | 前后端分离。后端 Spring Boot 3.5.16 监听 `127.0.0.1:8080`，三端前端由 Vite 开发服务器分别监听 5173、5174、5175，经 `/api/{role}` 代理转发到后端 |
+| 架构 | 前后端分离。后端 Spring Boot 3.5.16 访问地址 `localhost:8080`，三端前端由 Vite 开发服务器分别监听 5173、5174、5175，经 `/api/{role}` 代理转发到后端 |
 | 应用 | JDK 21.0.13.1 重新打包的 JAR，`--spring.profiles.active=mysql` |
 | 定时任务 | 主轮以 `--tradetrail.jobs.enabled=false` 启动，避免待付款订单在付款时限到达后被自动关单、干扰幂等与状态机用例；超时关单独用 `--tradetrail.payment-minutes=1 --tradetrail.jobs.enabled=true --tradetrail.jobs.lifecycle-delay-ms=2000` 启动后单独执行 |
-| 数据库 | Docker Compose 容器 `tradetrail-course-mysql-1`，镜像 `mysql:8.4`，端口 `127.0.0.1:3311`。本轮启用独立库 `tradetrail_r2`，与课程演示库 `tradetrail_course` 隔离，Flyway 自动迁移 |
+| 数据库 | Docker Compose 容器 `tradetrail-course-mysql-1`，镜像 `mysql:8.4`，端口 `localhost:3311`。本轮启用独立库 `tradetrail_r2`，与课程演示库 `tradetrail_course` 隔离，Flyway 自动迁移 |
 | 数据来源 | 全部经真实 HTTP 接口生成，未直接写库。库存三账（可售/预留/已售）接口不暴露，由脚本只读查询库内 `stock` 表核对 |
 | 脚本 | `scripts/qa-round2.mjs`（82 项接口级用例）、`scripts/qa-round2-timeout.mjs`（8 项超时关单）、`scripts/qa-round2-shots.mjs`（真实页面截图） |
 | 原始结果 | `docs/test/p2/results.json`、`docs/test/p2/timeout-results.json` |
